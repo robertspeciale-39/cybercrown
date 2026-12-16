@@ -91,8 +91,9 @@ export default class Title extends Phaser.Scene {
         <ul class="howto">
           <li><b>Move:</b> arrow keys or WASD, or tap/click where you want to walk.</li>
           <li><b>Talk / interact:</b> walk up to someone and press <b>E</b>, Space or Enter, or tap the prompt.</li>
-          <li><b>Trials:</b> answer correctly to succeed. A d20 is rolled for bonus gold, but luck never fails a right answer.</li>
-          <li><b>Wrong answers</b> cost HP and go into your <b>Cursed Tome</b>. They come back in the final battle.</li>
+          <li><b>Trials:</b> you must answer correctly to complete each quest step. A d20 is rolled for bonus gold, but luck never fails a right answer.</li>
+          <li><b>Travel:</b> start in Thornhollow. Each town you cleanse opens the roads to its neighbors. Free all 8 towns to reach the Hollow Citadel.</li>
+          <li><b>Wrong answers</b> cost HP and go into your <b>Cursed Tome</b>. Read the explanation, then try again with a new question. Missed trials come back in the final battle.</li>
           <li><b>Insight</b> (INT) removes a wrong choice. <b>Second Chance</b> (WIS) lets you retry once.</li>
           <li>Your game saves automatically in this browser.</li>
         </ul><button class="btn" data-x>Got it</button>`);

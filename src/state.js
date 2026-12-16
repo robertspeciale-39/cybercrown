@@ -1,6 +1,6 @@
 import { QUESTIONS } from './questions.js';
 
-const KEY = 'cybercrown_save_v1';
+const KEY = 'cybercrown_save_v2'; // v2: full 8-town game (v1 saves from the preview are not loaded)
 
 export const ANCESTRIES = {
   human: { name: 'Human', bonus: { CHA: 1, CON: 1 }, blurb: 'Adaptable and steady. +1 CHA, +1 CON' },
@@ -87,8 +87,15 @@ export function hasSave() { try { const s = JSON.parse(localStorage.getItem(KEY)
 export function clearSave() { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }
 
 // Pick an unasked question for a topic. Original quiz questions come first.
+// When a town's pool runs out, its questions come back (missed ones first), never the one just asked.
 export function drawQuestion(topic, type) {
-  const pool = QUESTIONS.filter((q) => (!topic || q.topic === topic) && !S.asked.includes(q.id));
+  let pool = QUESTIONS.filter((q) => (!topic || q.topic === topic) && !S.asked.includes(q.id));
+  if (!pool.length && topic) {
+    const last = S.asked[S.asked.length - 1];
+    const all = QUESTIONS.filter((q) => q.topic === topic && q.id !== last);
+    const missed = all.filter((q) => S.tome.includes(q.id));
+    pool = missed.length ? missed : all;
+  }
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
   const typed = type ? pool.filter((q) => q.type === type) : [];
   const q = typed.length ? pick(typed) : (pool.filter((x) => x.core).length ? pick(pool.filter((x) => x.core)) : pick(pool));

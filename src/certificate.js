@@ -17,7 +17,8 @@ export function showCertificate() {
     return `<tr><td>${TOPICS[t]}</td><td>${ok} / ${n}</td><td class="${pct >= 0.75 ? 'ok' : 'rev'}">${pct >= 0.75 ? '✔ Strong' : '⚠ Review this topic'}</td></tr>`;
   }).join('');
   const missed = res.filter(([, r]) => !r.first).map(([id]) => QUESTIONS.find((q) => q.id === id)).filter(Boolean);
-  const ans = (q) => q.type === 'mc' ? q.choices[q.answer] : q.type === 'multi' ? q.answer.map((i) => q.choices[i]).join('; ') : q.type === 'order' ? q.choices.join(' → ') : q.answer[0];
+  const ans = (q) => q.type === 'mc' ? q.choices[q.answer] : q.type === 'multi' ? q.answer.map((i) => q.choices[i]).join('; ') : q.type === 'order' ? q.choices.join(' → ')
+    : q.type === 'match' ? q.pairs.map((p) => `${p[0]} = ${p[1]}`).join('; ') : q.type === 'bits' ? `${q.answer.toString(2).padStart(8, '0')} (${q.answer})` : q.answer[0];
   const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
   const wrap = document.createElement('div');

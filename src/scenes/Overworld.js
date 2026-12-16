@@ -3,6 +3,7 @@ import { parchmentMap, townIcon, addCharTexture } from '../art.js';
 import { el, say, showHud, toast, ui } from '../ui.js';
 import { S, save } from '../state.js';
 import { TOPICS } from '../questions.js';
+import { ROADS, TOWN_IDS } from '../towns.js';
 
 export const TOWNS = {
   thornhollow: { name: 'Thornhollow', topic: 'protect', x: 120, y: 250, kind: 'town' },
@@ -15,10 +16,17 @@ export const TOWNS = {
   mummers: { name: "Mummer's Crossing", topic: 'social', x: 545, y: 160, kind: 'town' },
   citadel: { name: 'The Hollow Citadel', topic: null, x: 592, y: 74, kind: 'citadel' },
 };
-const ROADS = [['thornhollow', 'kingsgate'], ['kingsgate', 'ironvault'], ['thornhollow', 'mirefen'], ['ironvault', 'deepdelve'], ['mirefen', 'lumenspire'],
-  ['deepdelve', 'lumenspire'], ['lumenspire', 'stormwatch'], ['lumenspire', 'mummers'], ['mummers', 'citadel']];
-
-const isOpen = (id) => id === 'thornhollow' || (id === 'citadel' && S.town.thornhollow?.complete);
+const done = (id) => !!S.town[id]?.complete;
+// Thornhollow is always open. Other towns open when a neighboring town on the road is cleansed.
+// The Citadel opens only when ALL eight towns are cleansed.
+export const isOpen = (id) => {
+  if (id === 'thornhollow') return true;
+  if (id === 'citadel') return TOWN_IDS.every(done);
+  return ROADS.some(([a, b]) => (a === id && done(b)) || (b === id && done(a)));
+};
+const lockedMsg = (id) => id === 'citadel'
+  ? `A wall of Blight fog bars the way. Cleanse all eight towns first (${TOWN_IDS.filter(done).length}/8 done).`
+  : 'The road there is choked with Blight fog. Cleanse a town next to it on the map to open the way.';
 
 export default class Overworld extends Phaser.Scene {
   constructor() { super('Overworld'); }
@@ -29,7 +37,7 @@ export default class Overworld extends Phaser.Scene {
     addCharTexture(this, 'hero', S.hero);
     showHud();
     ui.objectives = [
-      { text: 'Lift the Blight from Thornhollow', done: !!S.town.thornhollow?.complete },
+      ...TOWN_IDS.map((id) => ({ text: `Lift the Blight from ${TOWNS[id].name}`, done: done(id) })),
       { text: 'Storm the Hollow Citadel and reclaim the Cyber Crown', done: S.victory },
     ];
 
@@ -42,7 +50,7 @@ export default class Overworld extends Phaser.Scene {
       icon.on('pointerover', () => icon.setScale(1.2));
       icon.on('pointerout', () => icon.setScale(1));
       this.add.text(t.x, t.y + 16, t.name, { fontFamily: '"Jacquard 12"', fontSize: '15px', color: open ? '#3a2416' : '#7d7060', resolution: 4 }).setOrigin(0.5, 0);
-      if (id === 'thornhollow' && S.town.thornhollow?.complete) this.add.text(t.x + 12, t.y - 18, '✔', { fontSize: '14px', color: '#2e7d32', resolution: 4 });
+      if (done(id)) this.add.text(t.x + 12, t.y - 18, '✔', { fontSize: '14px', color: '#2e7d32', resolution: 4 });
     });
 
     const at = TOWNS[S.mapAt || 'thornhollow'];
@@ -58,14 +66,14 @@ export default class Overworld extends Phaser.Scene {
     S.introSeen = true; save();
     await say('The Guild Chronicler', null, `Long ago, the Cyber Crown kept every ward in Eldmoor strong: locks held, secrets stayed secret, and messages arrived unchanged.`);
     await say('The Guild Chronicler', null, `Then the Hollow King stole it. Now his Blight creeps from town to town, twisting what people know into what they fear.`);
-    await say('The Guild Chronicler', null, `${S.hero.name}, you are the newest Warden. Begin in Thornhollow, where the Blight first struck. Click a town on the map to travel.`);
+    await say('The Guild Chronicler', null, `${S.hero.name}, you are the newest Warden. Begin in Thornhollow, where the Blight first struck. Each town you cleanse opens the roads beyond it. Free all eight towns, and the way to the Hollow Citadel will open.`);
   }
 
   list() {
     this.dom = el('div', 'dest closed');
     this.dom.innerHTML = `<button class="btn desttoggle" aria-expanded="false">🗺 Destinations</button><div class="destlist">` + Object.entries(TOWNS).map(([id, t]) => {
       const open = isOpen(id);
-      const status = open ? (S.town[id]?.complete ? '✔ Cleansed' : 'Open') : (id === 'citadel' ? 'Cleanse Thornhollow first' : 'Sealed (coming soon)');
+      const status = open ? (done(id) ? '✔ Cleansed' : 'Open') : (id === 'citadel' ? `Sealed: ${TOWN_IDS.filter(done).length}/8 towns cleansed` : 'Sealed by fog');
       return `<button class="destbtn ${open ? '' : 'locked'}" data-id="${id}"><b>${t.name}</b><span>${t.topic ? TOPICS[t.topic] : 'Final battle'} · ${status}</span></button>`;
     }).join('') + '</div>';
     document.getElementById('ui').appendChild(this.dom);
@@ -78,7 +86,7 @@ export default class Overworld extends Phaser.Scene {
     if (ui.busy || this.moving) return;
     const t = TOWNS[id];
     if (!isOpen(id)) {
-      toast(id === 'citadel' ? 'A wall of Blight fog bars the way. Cleanse Thornhollow first.' : `${t.name} (${TOPICS[t.topic]}) is still sealed by the Blight. Coming soon!`);
+      toast(lockedMsg(id));
       return;
     }
     this.moving = true;

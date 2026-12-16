@@ -411,3 +411,52 @@ export function townIcon(kind, locked) {
   if (locked) { p(8, 12, 8, 7, OUT); p(9, 13, 6, 5, '#b0a89a'); p(9, 8, 6, 5, OUT); p(10, 9, 4, 3, '#b0a89a'); p(11, 14, 2, 2, OUT); }
   return c;
 }
+
+// ---------- Town landmarks (cursed = violet Blight, clean = normal) ----------
+export function landmarkCanvas(kind, cursed) {
+  if (kind === 'well') return wellCanvas(cursed);
+  const glow = cursed ? '#9b4dff' : null;
+  const S = { gate: [56, 52], vault: [44, 44], obelisk: [24, 48], mine: [48, 40], lighthouse: [28, 60], fountain: [40, 30] }[kind];
+  const [c, ctx] = canvas(S[0], S[1]);
+  const w = S[0], h = S[1];
+  const p = (x, y, ww, hh, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, ww, hh); };
+  if (cursed) p(0, h - 12, w, 12, 'rgba(140,60,200,0.35)');
+  p(2, h - 3, w - 4, 3, 'rgba(0,0,0,0.25)');
+  const accent = glow || '#f2d47a';
+  if (kind === 'gate') {
+    p(0, 6, 16, h - 8, OUT); p(1, 7, 14, h - 10, '#8e8a80'); p(w - 16, 6, 16, h - 8, OUT); p(w - 15, 7, 14, h - 10, '#8e8a80');
+    for (let x = 0; x < 16; x += 5) { p(x, 2, 4, 5, OUT); p(x + 1, 3, 2, 4, '#9e9a90'); p(w - 16 + x, 2, 4, 5, OUT); p(w - 15 + x, 3, 2, 4, '#9e9a90'); }
+    p(14, 14, w - 28, 8, OUT); p(15, 15, w - 30, 6, '#7d786e');
+    p(16, 22, w - 32, h - 24, cursed ? '#2a1838' : '#3a2a1e');
+    for (let x = 17; x < w - 16; x += 4) p(x, 22, 1, h - 24, '#5a5560');
+    p(4, 16, 6, 6, accent); p(w - 10, 16, 6, 6, accent);
+  } else if (kind === 'vault') {
+    p(0, 0, w, h - 2, OUT); p(1, 1, w - 2, h - 4, '#6e6a62');
+    ctx.fillStyle = OUT; ctx.beginPath(); ctx.arc(w / 2, h / 2 - 1, 17, 0, 7); ctx.fill();
+    ctx.fillStyle = cursed ? '#6a5a7a' : '#c9a227'; ctx.beginPath(); ctx.arc(w / 2, h / 2 - 1, 15, 0, 7); ctx.fill();
+    ctx.fillStyle = cursed ? '#4a3a56' : '#8c6d12'; ctx.beginPath(); ctx.arc(w / 2, h / 2 - 1, 7, 0, 7); ctx.fill();
+    for (let a = 0; a < 6; a++) p(Math.round(w / 2 + Math.cos(a) * 11) - 1, Math.round(h / 2 - 1 + Math.sin(a) * 11) - 1, 3, 3, OUT);
+    p(w / 2 - 1, h / 2 - 2, 3, 3, accent);
+  } else if (kind === 'obelisk') {
+    for (let y = 0; y < h - 4; y++) { const half = 4 + Math.floor(y / 8); p(w / 2 - half - 1, y + 2, half * 2 + 2, 1, OUT); p(w / 2 - half, y + 2, half * 2, 1, y % 9 === 0 ? '#9e9a90' : '#b8b2a4'); }
+    p(w / 2 - 2, 0, 4, 3, OUT);
+    [[12, 3], [22, 4], [32, 3]].forEach(([y, s]) => p(w / 2 - s / 2 - 0.5, y, s, s, accent));
+    p(2, h - 6, w - 4, 4, OUT); p(3, h - 5, w - 6, 2, '#8e8a80');
+  } else if (kind === 'mine') {
+    p(4, 6, w - 8, h - 8, OUT); p(6, 8, w - 12, h - 10, cursed ? '#1a0f24' : '#141014');
+    p(2, 4, 6, h - 6, OUT); p(3, 5, 4, h - 8, '#6b4526'); p(w - 8, 4, 6, h - 6, OUT); p(w - 7, 5, 4, h - 8, '#6b4526');
+    p(0, 2, w, 6, OUT); p(1, 3, w - 2, 4, '#7a5030');
+    p(w / 2 - 3, 14, 6, 6, accent); p(w / 2 - 6, h - 6, 12, 2, '#5a5560');
+    for (let x = 8; x < w - 8; x += 6) p(x, h - 3, 4, 1, '#8a8476');
+  } else if (kind === 'lighthouse') {
+    for (let y = 14; y < h - 2; y++) { const half = 6 + Math.floor((y - 14) / 8); p(w / 2 - half - 1, y, half * 2 + 2, 1, OUT); p(w / 2 - half, y, half * 2, 1, Math.floor((y - 14) / 8) % 2 ? '#e8e2d0' : '#b3261e'); }
+    p(w / 2 - 8, 6, 16, 9, OUT); p(w / 2 - 7, 7, 14, 7, cursed ? glow : '#ffe066');
+    p(w / 2 - 9, 2, 18, 5, OUT); p(w / 2 - 8, 3, 16, 3, '#3a3340');
+    p(w / 2 - 3, h - 12, 6, 10, OUT); p(w / 2 - 2, h - 11, 4, 9, '#5a3c22');
+  } else if (kind === 'fountain') {
+    p(0, 12, w, h - 14, OUT); p(1, 13, w - 2, h - 16, '#a8a294'); p(3, 14, w - 6, 6, cursed ? '#7b2fd0' : '#4a80c4');
+    p(w / 2 - 3, 0, 6, 14, OUT); p(w / 2 - 2, 1, 4, 12, '#b8b2a4'); p(w / 2 - 1, 0, 2, 2, accent);
+    p(w / 2 - 6, 4, 2, 6, cursed ? '#c58cff' : '#8fb6e6'); p(w / 2 + 4, 4, 2, 6, cursed ? '#c58cff' : '#8fb6e6');
+  }
+  return c;
+}

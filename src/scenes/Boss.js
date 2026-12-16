@@ -3,6 +3,7 @@ import { canvas, bossCanvas, addCharTexture, rng } from '../art.js';
 import { ui, el, say, trial, sfx, showHud, renderHud } from '../ui.js';
 import { S, save, drawQuestion, record, derived, roll } from '../state.js';
 import { QUESTIONS } from '../questions.js';
+import { TOWN_IDS } from '../towns.js';
 import { showCertificate } from '../certificate.js';
 
 const BOSS_MAX = 100;
@@ -34,6 +35,8 @@ export default class Boss extends Phaser.Scene {
   constructor() { super('Boss'); }
 
   create() {
+    // Guard: the boss can only be fought once every town is cleansed
+    if (!TOWN_IDS.every((t) => S.town[t]?.complete)) { this.scene.start('Overworld'); return; }
     if (!this.textures.exists('throne')) this.textures.addCanvas('throne', throneRoom());
     ['boss0', 'boss1'].forEach((k, i) => { if (!this.textures.exists(k)) this.textures.addCanvas(k, bossCanvas(i)); });
     this.add.image(320, 180, 'throne');
@@ -73,7 +76,7 @@ export default class Boss extends Phaser.Scene {
 
   async fight() {
     const king = 'The Hollow King';
-    await say(king, null, `So, the little Warden of Thornhollow comes for my crown. Every secret, every password, every packet in this realm bends to me now. Answer my riddles, or be hollowed!`);
+    await say(king, null, `So, the Warden who freed all eight towns comes for my crown. Every secret, every password, every packet in this realm bends to me now. Answer my riddles, or be hollowed!`);
     let lastPhase = this.phase();
     const d = derived(S.hero);
     while (S.bossHp > 0) {

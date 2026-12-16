@@ -1,20 +1,16 @@
 import Phaser from 'phaser';
-import { groundCanvas, treeCanvas, houseCanvas, guildHallCanvas, wellCanvas, blightCrystal, boardCanvas, signCanvas, fenceCanvas, addCharTexture, portrait, canvas, OUT, rng } from '../art.js';
+import { groundCanvas, treeCanvas, houseCanvas, guildHallCanvas, landmarkCanvas, blightCrystal, boardCanvas, signCanvas, fenceCanvas, addCharTexture, portrait, canvas, OUT, rng } from '../art.js';
 import { ui, el, say, trial, toast, sfx, modal, showHud, renderHud } from '../ui.js';
 import { S, save, drawQuestion, record, pr, derived } from '../state.js';
+import { TOWN_DATA, ROADS, TOWN_IDS } from '../towns.js';
+import { isOpen } from './Overworld.js';
 
 const W = 48, H = 30, T = 16;
+// The special puzzle used for each town's first ritual rune
+const RUNE1 = { protect: 'order', pwattack: 'match', auth: 'match', malware: 'match', linux: 'typed', binary: 'bits', network: 'order', social: 'match' };
 
-const NPCS = {
-  elowen: { name: 'Guild Master Elowen', o: { gender: 'female', ancestry: 'elf', skin: '#c68863', frame: 'slim', hair: 'long', hairColor: '#9a9a9a', eyes: '#3a6fc4', look: { main: '#2f5fa8', trim: '#d4a017', pants: '#22406f', boots: '#2a1e2e', robe: true } } },
-  bram: { name: 'Elder Bram', o: { gender: 'male', ancestry: 'human', skin: '#f3cfb3', frame: 'standard', hair: 'bald', hairColor: '#e8e2cc', eyes: '#3b2414', beard: true, look: { main: '#7a4f2a', trim: '#3a2416', pants: '#5a4630', boots: '#3a2a1e' } } },
-  mira: { name: 'Mira the Apothecary', o: { gender: 'female', ancestry: 'halfling', skin: '#6f442b', frame: 'standard', hair: 'curly', hairColor: '#1f1a1a', eyes: '#3b2414', look: { main: '#4f7a3a', trim: '#e8e2d0', pants: '#5a4630', boots: '#3a2a1e' } } },
-  tam: { name: 'Tam, Guild Apprentice', o: { gender: 'nonbinary', ancestry: 'human', skin: '#a96e4b', frame: 'slim', hair: 'ponytail', hairColor: '#4a2f1d', eyes: '#3f8f4a', look: { main: '#8c3b22', trim: '#d4a017', pants: '#4a3326', boots: '#3a2a1e' } } },
-  farmer: { name: 'Farmer Oswin', o: { gender: 'male', ancestry: 'dwarf', skin: '#8d5a3b', frame: 'broad', hair: 'short', hairColor: '#b8392b', eyes: '#3b2414', beard: true, look: { main: '#a08a5a', trim: '#5a3c22', pants: '#4a5a3a', boots: '#3a2a1e' } } },
-};
-
-function buildGrid() {
-  const r = rng(11);
+function buildGrid(seed) {
+  const r = rng(seed);
   const g = [];
   for (let y = 0; y < H; y++) {
     let row = '';
@@ -34,30 +30,35 @@ function buildGrid() {
 export default class Town extends Phaser.Scene {
   constructor() { super('Town'); }
 
+  init(data) { this.id = data.id || 'thornhollow'; }
+
   create() {
-    S.town.thornhollow = S.town.thornhollow || {};
-    this.st = S.town.thornhollow;
+    // Guard: a town still sealed by fog can't be entered
+    if (!TOWN_DATA[this.id] || !isOpen(this.id)) { this.scene.start('Overworld'); return; }
+    const id = this.id, D = this.D = TOWN_DATA[id];
+    S.town[id] = S.town[id] || {};
+    this.st = S.town[id];
     this.tex();
     this.physics.world.setBounds(0, 0, W * T, H * T);
-    this.add.image(0, 0, 'th-ground').setOrigin(0);
+    this.add.image(0, 0, `${id}-ground`).setOrigin(0);
     this.solid = this.physics.add.staticGroup();
-    this.things = [];
 
     // buildings & props
+    const [r0, r1, r2] = D.roofs.map((_, i) => `${id}-house${i}`);
     this.prop('guildhall', 384, 176, 0.55);
-    this.prop('house-red', 152, 192, 0.55);
-    this.prop('house-blue', 248, 190, 0.55);
+    this.prop(r0, 152, 192, 0.55);
+    this.prop(r1, 248, 190, 0.55);
     this.prop('apothecary', 536, 192, 0.55);
-    this.prop('house-brown', 296, 400, 0.55);
-    this.prop('house-red', 520, 410, 0.55);
-    this.prop('house-blue', 648, 410, 0.55);
-    this.well = this.prop(this.st.complete ? 'well-clean' : 'well-cursed', 384, 256, 0.45);
+    this.prop(r2, 296, 400, 0.55);
+    this.prop(r0, 520, 410, 0.55);
+    this.prop(r1, 648, 410, 0.55);
+    this.landmark = this.prop(`${id}-lm-${this.st.complete ? 'clean' : 'cursed'}`, 384, 256, 0.45);
     this.prop('board', 286, 236, 0.4);
     this.prop('sign', 40, 214, 0.3);
     for (let x = 104; x < 200; x += 16) this.prop('fence', x, 214, 1);
     for (let x = 456; x < 600; x += 16) this.prop('fence', x, 436, 1);
     this.crystals = [];
-    if (!this.st.complete) [[352, 266], [420, 236], [354, 232], [414, 272], [384, 280]].forEach(([x, y]) => this.crystals.push(this.add.image(x, y, 'crystal').setOrigin(0.5, 1).setDepth(y)));
+    if (!this.st.complete) [[344, 266], [426, 236], [346, 230], [420, 272], [384, 284]].forEach(([x, y]) => this.crystals.push(this.add.image(x, y, 'crystal').setOrigin(0.5, 1).setDepth(y)));
 
     // trees around the edges, leaving the road open
     const r = rng(5);
@@ -65,12 +66,12 @@ export default class Town extends Phaser.Scene {
     for (let y = 40; y < H * T; y += 22) { if (y < 200 || y > 270) { this.tree(10 + r() * 6, y); this.tree(W * T - 10 - r() * 6, y); } }
     [[600, 300], [624, 316], [650, 296], [90, 120], [116, 108], [700, 120], [720, 140], [200, 300], [460, 320]].forEach(([x, y]) => this.tree(x, y));
 
-    // NPCs
-    this.npc('elowen', 356, 196);
-    this.npc('bram', 424, 262);
-    this.npc('mira', 560, 210);
-    this.npc('tam', 410, 196);
-    this.npc('farmer', 120, 290);
+    // people
+    this.npc('guild', D.guild.o, 356, 196);
+    this.npc('elder', D.elder.o, 424, 262);
+    this.npc('shop', D.shop.o, 560, 210);
+    this.npc('amb0', D.amb[0].o, 410, 196);
+    this.npc('amb1', D.amb[1].o, 120, 290);
 
     // player
     addCharTexture(this, 'hero', S.hero);
@@ -85,12 +86,12 @@ export default class Town extends Phaser.Scene {
 
     // interactables
     this.spots = [
-      { x: 356, y: 196, label: 'Talk to Guild Master Elowen', fn: () => this.elowen(), marker: () => !this.st.guild },
-      { x: 424, y: 262, label: 'Talk to Elder Bram', fn: () => this.bram(), marker: () => this.st.guild && !this.st.elder },
-      { x: 384, y: 262, label: 'Inspect the well', fn: () => this.ritual(), marker: () => this.st.elder && !this.st.complete, r: 30 },
-      { x: 560, y: 210, label: 'Shop at the apothecary', fn: () => this.shop() },
-      { x: 410, y: 196, label: 'Talk to Tam', fn: () => this.tam() },
-      { x: 120, y: 290, label: 'Talk to Farmer Oswin', fn: () => this.farmer() },
+      { x: 356, y: 196, label: `Talk to ${D.guild.name}`, fn: () => this.guild(), marker: () => !this.st.guild },
+      { x: 424, y: 262, label: `Talk to ${D.elder.name}`, fn: () => this.elder(), marker: () => this.st.guild && !this.st.elder },
+      { x: 384, y: 262, label: `Inspect ${D.landmarkName}`, fn: () => this.ritual(), marker: () => this.st.elder && !this.st.complete, r: 30 },
+      { x: 560, y: 210, label: `Shop with ${D.shop.name}`, fn: () => this.shop() },
+      { x: 410, y: 196, label: `Talk to ${D.amb[0].name}`, fn: () => this.ambient(0) },
+      { x: 120, y: 290, label: `Talk to ${D.amb[1].name}`, fn: () => this.ambient(1) },
       { x: 286, y: 240, label: 'Read the notice board', fn: () => this.board(), marker: () => S.hero.cls === 'pathfinder' && !this.st.board },
       { x: 40, y: 220, label: 'Return to the realm map', fn: () => this.leave() },
     ];
@@ -118,21 +119,20 @@ export default class Town extends Phaser.Scene {
       this.st.entered = true;
       if (S.hero.cls === 'ciphermage') { S.insight++; renderHud(); }
       save();
-      this.time.delayedCall(250, () => say('Thornhollow', null, 'Smoke curls from cottage chimneys, but the village well glows a sickly violet. The Blight has come to Thornhollow. The Guild Hall stands just north of the square.'));
+      this.time.delayedCall(250, () => say(D.name, null, D.intro));
     }
   }
 
   tex() {
+    const id = this.id, D = this.D;
     const add = (k, c) => { if (!this.textures.exists(k)) this.textures.addCanvas(k, c); };
-    add('th-ground', groundCanvas(buildGrid()));
+    add(`${id}-ground`, groundCanvas(buildGrid(11 + TOWN_IDS.indexOf(id)), { grass: D.grass }));
+    D.roofs.forEach((roof, i) => add(`${id}-house${i}`, houseCanvas(roof)));
+    add(`${id}-lm-cursed`, landmarkCanvas(D.landmark, true)); add(`${id}-lm-clean`, landmarkCanvas(D.landmark, false));
+    for (let i = 0; i < 4; i++) add(`${id}-tree${i}`, treeCanvas(i + 1, [D.leaf, '#3a7a34', '#2a5e33', '#456f2a'][i]));
     add('guildhall', guildHallCanvas());
-    add('house-red', houseCanvas('#9c3b2c'));
-    add('house-blue', houseCanvas('#3b5f8c'));
-    add('house-brown', houseCanvas('#6b4526'));
     add('apothecary', houseCanvas('#3f7a4a', 48, '#7b3be0'));
-    add('well-cursed', wellCanvas(true)); add('well-clean', wellCanvas(false));
     add('crystal', blightCrystal()); add('board', boardCanvas()); add('sign', signCanvas()); add('fence', fenceCanvas());
-    for (let i = 0; i < 4; i++) add('tree' + i, treeCanvas(i + 1, ['#2f6b2e', '#3a7a34', '#2a5e33', '#456f2a'][i]));
     const [m, mx] = canvas(6, 12);
     mx.fillStyle = OUT; mx.fillRect(1, 0, 4, 8); mx.fillRect(1, 9, 4, 3);
     mx.fillStyle = '#f2d047'; mx.fillRect(2, 1, 2, 6); mx.fillRect(2, 10, 2, 1);
@@ -142,94 +142,126 @@ export default class Town extends Phaser.Scene {
   prop(key, x, y, solidFrac) {
     const img = this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y);
     const w = img.width - 6, h = Math.max(6, Math.round(img.height * solidFrac));
-    const z = this.add.zone(x, y - h / 2, w, h);
-    this.solid.add(z);
+    this.solid.add(this.add.zone(x, y - h / 2, w, h));
     return img;
   }
 
   tree(x, y) {
-    const k = 'tree' + Math.floor(Math.abs(Math.sin(x * 7 + y)) * 4);
+    const k = `${this.id}-tree${Math.floor(Math.abs(Math.sin(x * 7 + y)) * 4)}`;
     this.add.image(x, y, k).setOrigin(0.5, 1).setDepth(y);
     this.solid.add(this.add.zone(x, y - 4, 8, 6));
   }
 
-  npc(id, x, y) {
-    const key = 'npc-' + id;
-    addCharTexture(this, key, NPCS[id].o);
+  npc(role, o, x, y) {
+    const key = `npc-${this.id}-${role}`;
+    addCharTexture(this, key, o);
     this.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setDepth(y);
     this.solid.add(this.add.zone(x, y - 3, 10, 6));
   }
 
-  face(id) { return portrait(NPCS[id].o, 64); }
+  face(o) { return portrait(o, 64); }
+
+  // Fill in {name} and pronoun tokens
+  fmt(t) { const p = pr(); return t.replace(/\{name\}/g, S.hero.name).replace(/\{sub\}/g, p.sub).replace(/\{obj\}/g, p.obj).replace(/\{pos\}/g, p.pos); }
 
   objectives() {
+    const D = this.D, st = this.st;
     ui.objectives = [
-      { text: 'Report to Guild Master Elowen at the Guild Hall', done: !!this.st.guild },
-      { text: 'Speak with Elder Bram by the well', done: !!this.st.elder },
-      { text: 'Perform the Ritual of Restoration at the cursed well', done: !!this.st.complete },
-      { text: '(Optional) Answer the notice board riddle', done: !!this.st.board },
-      { text: '(Anytime) Buy elixirs from Mira the Apothecary', done: false },
+      { text: `Report to ${D.guild.name} at the Guild Hall`, done: !!st.guild },
+      { text: `Speak with ${D.elder.name} by ${D.landmarkName}`, done: !!st.elder },
+      { text: `Perform the ${D.ritual} at ${D.landmarkName} (${(st.r1 ? 1 : 0) + (st.r2 ? 1 : 0)}/2 runes)`, done: !!st.complete },
+      { text: '(Optional) Answer the notice board riddle', done: !!st.board },
+      { text: `(Anytime) Buy elixirs from ${D.shop.name}`, done: false },
     ];
   }
 
-  async quiz(title, who, intro, type) {
-    const q = drawQuestion('protect', type) || drawQuestion(null);
-    const r = await trial({ title, face: who ? this.face(who) : null, intro, q, damage: 4 });
+  // One trial. Returns true only for a correct answer.
+  async quiz(title, o, intro, type) {
+    const q = drawQuestion(this.D.topic, type) || drawQuestion(null);
+    const r = await trial({ title, face: o ? this.face(o) : null, intro, q, damage: 4 });
     record(q, r.firstTry);
     if (S.hp <= 0) {
       await say('Guild Healers', null, 'The Blight overwhelms you and the world goes dark... You wake in the Guild Hall, patched up by the healers. They take a few coins for their trouble.');
       S.hp = Math.ceil(S.maxHp / 2); S.gold = Math.max(0, S.gold - 10); save(); renderHud();
     }
-    return r;
+    return r.correct;
   }
 
-  // ---------- Encounters ----------
-  async elowen() {
-    if (this.st.guild) { await say(NPCS.elowen.name, this.face('elowen'), this.st.complete ? 'Thornhollow is safe because of you, Warden. The Hollow Citadel awaits.' : 'Elder Bram waits by the well in the square. Go, and may the Oath guide you.'); return; }
-    await say(NPCS.elowen.name, this.face('elowen'), `Welcome, Warden ${S.hero.name}. The Guild has been expecting you. Tam! Fetch the Warden's satchel and make sure the strap fits ${pr().obj}.`);
-    await say(NPCS.elowen.name, this.face('elowen'), 'Before I send you into the field, prove you remember the Warden\'s Oath: the pillars we protect and the way we protect them.');
-    const r = await this.quiz('The Warden\'s Oath', 'elowen', 'Guild Master Elowen folds her hands and asks:');
-    this.st.guild = true; save(); this.objectives();
-    await say(NPCS.elowen.name, this.face('elowen'), r.correct ? 'Well spoken. You will do. Elder Bram is waiting by the well in the square.' : 'Hm. Study that one again; it will matter. Still, the village needs you. Elder Bram waits by the well.');
+  // ---------- Encounters (each step only succeeds with a correct answer) ----------
+  async guild() {
+    const D = this.D, g = D.guild, f = this.face(g.o);
+    if (this.st.guild) { await say(g.name, f, this.st.complete ? `${D.name} is safe because of you, Warden. The road goes on.` : `${D.elder.name} is waiting by ${D.landmarkName}. Go, and may the Oath guide you.`); return; }
+    if (!this.st.greeted) { await say(g.name, f, this.fmt(g.greet)); this.st.greeted = true; save(); }
+    await say(g.name, this.face(g.o), g.ask);
+    const ok = await this.quiz('The Guild\'s Test', g.o, `${g.name} asks:`);
+    if (ok) {
+      this.st.guild = true; save(); this.objectives();
+      await say(g.name, this.face(g.o), `Well answered. ${D.elder.name} is waiting by ${D.landmarkName}. Go.`);
+    } else await say(g.name, this.face(g.o), 'Not quite. Read that explanation carefully, then come back and I\'ll test you again. A Warden doesn\'t leave a question unanswered.');
   }
 
-  async bram() {
-    if (!this.st.guild) { await say(NPCS.bram.name, this.face('bram'), 'A Warden? Good, good. But the Guild Master will want to see you first. Her hall is just north of here.'); return; }
-    if (this.st.elder) { await say(NPCS.bram.name, this.face('bram'), this.st.complete ? 'The water runs clear again! Thornhollow will sing your name for years.' : 'Only the Ritual of Restoration can cleanse the well. Stand before it when you are ready.'); return; }
-    await say(NPCS.bram.name, this.face('bram'), 'Three nights ago the well began to glow. Then the grain counts in the ledgers changed on their own, and the village gate stopped opening for anyone at all!');
-    const r = await this.quiz('The Elder\'s Worry', 'bram', 'Elder Bram strokes his beard and asks:');
-    this.st.elder = true; save(); this.objectives();
-    await say(NPCS.bram.name, this.face('bram'), `${r.correct ? 'Yes, that is exactly it!' : 'Ah, not quite, but I see you will learn.'} Now, only the Ritual of Restoration can cleanse the well. Stand before it, Warden.`);
+  async elder() {
+    const D = this.D, e = D.elder;
+    if (!this.st.guild) { await say(e.name, this.face(e.o), `A Warden? Good. But ${D.guild.name} will want to see you first. The Guild Hall is just north of here.`); return; }
+    if (this.st.elder) { await say(e.name, this.face(e.o), this.st.complete ? e.done : `Only the ${D.ritual} can break the curse. Stand before ${D.landmarkName} when you are ready.`); return; }
+    await say(e.name, this.face(e.o), e.story);
+    const ok = await this.quiz('A Plea for Help', e.o, `${e.name} asks:`);
+    if (ok) {
+      this.st.elder = true; save(); this.objectives();
+      await say(e.name, this.face(e.o), `Yes, that's exactly it! Now only the ${D.ritual} can break the curse on ${D.landmarkName}. Stand before it, Warden.`);
+    } else await say(e.name, this.face(e.o), 'Hmm, that\'s not right, and I can\'t trust the ritual to someone who doesn\'t understand. Think it over and talk to me again.');
   }
 
   async ritual() {
-    if (this.st.complete) { await say('The Well', null, 'Clear, cool water. You can see your reflection: a Warden.'); return; }
-    if (!this.st.elder) { await say('The Well', null, 'Violet runes swirl across the water. You should learn more before you touch it. Perhaps someone in the village knows what happened.'); return; }
-    const go = await say('The Cursed Well', null, 'The well hisses. Two violet runes rise from the water. The ritual requires both to be broken. Begin?', ['Begin the ritual', 'Not yet']);
+    const D = this.D, st = this.st;
+    if (st.complete) { await say(D.name, null, `${D.landmarkName[0].toUpperCase() + D.landmarkName.slice(1)} stands clean and quiet now.`); return; }
+    if (!st.elder) { await say(D.name, null, `Violet runes swirl across ${D.landmarkName}. You should learn more before you touch it. Perhaps someone in town knows what happened.`); return; }
+    const left = 2 - (st.r1 ? 1 : 0) - (st.r2 ? 1 : 0);
+    const go = await say(D.ritual, null, `Violet runes hiss across ${D.landmarkName}. ${left === 2 ? 'Two runes must be broken.' : 'One rune remains.'} Answer correctly to break each one. Begin?`, ['Begin the ritual', 'Not yet']);
     if (go !== 0) return;
-    await this.quiz('Ritual of Restoration: First Rune', null, 'The first rune flickers with the order of the Warden\'s defenses.', 'order');
-    await this.quiz('Ritual of Restoration: Second Rune', null, 'The second rune pulses. Answer to shatter it.');
-    // cleanse!
+    if (!st.r1) {
+      if (!(await this.quiz(`${D.ritual}: First Rune`, null, 'The first rune blazes and demands an answer.', RUNE1[D.topic]))) return this.repelled();
+      st.r1 = true; save(); this.objectives();
+    }
+    if (!st.r2) {
+      if (!(await this.quiz(`${D.ritual}: Second Rune`, null, 'The second rune pulses. Answer to shatter it.'))) return this.repelled();
+      st.r2 = true; save();
+    }
+    await this.cleanse();
+  }
+
+  async repelled() {
+    this.objectives();
+    await say(this.D.ritual, null, 'The rune flares and throws you back! Study the answer, then return to the ritual and try again. Any rune you already broke stays broken.');
+  }
+
+  async cleanse() {
+    const D = this.D;
     sfx('win');
     this.cameras.main.flash(600, 220, 200, 255);
-    this.well.setTexture('well-clean');
+    this.landmark.setTexture(`${this.id}-lm-clean`);
     this.crystals.forEach((c, i) => this.tweens.add({ targets: c, y: c.y - 30, alpha: 0, angle: 90, duration: 700, delay: i * 80, onComplete: () => c.destroy() }));
     this.st.complete = true; S.gold += 30; S.elixirs += 1; save(); renderHud(); this.objectives();
-    await say('Thornhollow', null, 'The violet light shrinks to a spark and winks out. Clean water bubbles up. Across the square, villagers step out of their doors and cheer!');
-    await say(NPCS.bram.name, this.face('bram'), 'You did it! Take this: 30 gold and one of Mira\'s best elixirs. And Warden... the Blight came from the northeast, from the Hollow Citadel. The other towns are still lost in its fog, but the road to the Citadel has opened.');
-    toast('🏆 Thornhollow cleansed! The Hollow Citadel is now open on the map.');
+    await say(D.name, null, D.cleanse);
+    const allDone = TOWN_IDS.every((t) => S.town[t]?.complete);
+    const opened = ROADS.filter((rd) => rd.includes(this.id)).map((rd) => rd[0] === this.id ? rd[1] : rd[0])
+      .filter((t) => t !== 'citadel' && !S.town[t]?.complete).map((t) => TOWN_DATA[t].name);
+    const next = allDone ? 'All eight towns are free! The fog around the Hollow Citadel has lifted. It is time to face the Hollow King.'
+      : opened.length ? `The roads to ${opened.join(' and ')} are open now.` : 'Return to the map. Other towns still need you.';
+    await say(D.elder.name, this.face(D.elder.o), `You did it! Take this: 30 gold and an elixir. ${next}`);
+    toast(allDone ? '🏆 All towns cleansed! The Hollow Citadel is open.' : `🏆 ${D.name} cleansed!`);
   }
 
   async shop() {
-    const d = derived(S.hero);
+    const D = this.D, d = derived(S.hero);
     const price = (base) => Math.round(base * (1 - d.discount / 100));
     const items = [
       { name: 'Healing Elixir', desc: `Restores ${S.hero.cls === 'mender' ? 16 : 8} HP. Use it from the 🧪 button.`, cost: price(15), buy: () => { S.elixirs++; } },
       { name: 'Scroll of Insight', desc: 'Gain 1 Insight (remove a wrong answer).', cost: price(25), buy: () => { S.insight++; } },
     ];
-    await say(NPCS.mira.name, this.face('mira'), 'Welcome, welcome! Mind the bubbling jars. What can I brew for you today?');
+    await say(D.shop.name, this.face(D.shop.o), 'Welcome, welcome! Mind the bubbling jars. What can I brew for you today?');
     const draw = () => {
-      const m = modal(`<h2>Mira's Apothecary</h2><p class="sub">Your gold: 🪙 ${S.gold}${d.discount ? ` · CHA discount ${d.discount}%` : ''}</p>
+      const m = modal(`<h2>${D.shop.name}</h2><p class="sub">Your gold: 🪙 ${S.gold}${d.discount ? ` · CHA discount ${d.discount}%` : ''}</p>
         <div class="shop">${items.map((it, i) => `<div class="shopitem"><div><b>${it.name}</b><p>${it.desc}</p></div><button class="btn" data-i="${i}" ${S.gold < it.cost ? 'disabled' : ''}>🪙 ${it.cost}</button></div>`).join('')}</div>
         <button class="btn ghost" data-x>Leave the shop</button>`);
       m.box.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => { const it = items[+b.dataset.i]; S.gold -= it.cost; it.buy(); save(); renderHud(); sfx('coin'); m.close(); draw(); });
@@ -239,21 +271,18 @@ export default class Town extends Phaser.Scene {
     draw();
   }
 
-  async tam() {
-    await say(NPCS.tam.name, this.face('tam'), this.st.complete ? 'I watched the whole ritual from the Guild steps! Someday I want to be a Warden too.' : 'Did you know Wardens swear to protect three pillars? Confidentiality, Integrity and Availability. The Guild Master makes us recite them every morning!');
-  }
-
-  async farmer() {
-    await say(NPCS.farmer.name, this.face('farmer'), this.st.complete ? 'My grain counts are right again! Nobody\'s been fiddling with the ledger since you broke that curse.' : 'Someone changed my grain ledger! I counted forty sacks, and now it says four. If you can\'t trust your own records, what can you trust?');
+  async ambient(i) {
+    const a = this.D.amb[i];
+    await say(a.name, this.face(a.o), this.st.complete ? a.after : a.before);
   }
 
   async board() {
-    if (this.st.board) { await say('Notice Board', null, 'Your answer is pinned up for the whole village. Someone drew a little crown next to it.'); return; }
-    const go = await say('Notice Board', null, 'A parchment reads: "REWARD! The miller offers gold and an elixir to anyone who can answer the riddle below." Try the riddle?', ['Try the riddle', 'Walk away']);
+    if (this.st.board) { await say('Notice Board', null, 'Your answer is pinned up for the whole town. Someone drew a little crown next to it.'); return; }
+    const go = await say('Notice Board', null, 'A parchment reads: "REWARD! Gold and an elixir to anyone who can answer the riddle below." Try the riddle?', ['Try the riddle', 'Walk away']);
     if (go !== 0) return;
-    const r = await this.quiz('The Miller\'s Riddle', null, 'The riddle is scrawled in shaky ink:');
-    this.st.board = true;
-    if (r.correct) { S.gold += 20; S.elixirs++; toast('Side quest complete: +20 gold and an elixir!'); }
+    const ok = await this.quiz('The Notice Board Riddle', null, 'The riddle is scrawled in shaky ink:');
+    if (ok) { this.st.board = true; S.gold += 20; S.elixirs++; toast('Side quest complete: +20 gold and an elixir!'); }
+    else toast('The ink shifts into a new riddle. Come back and try again.');
     save(); renderHud(); this.objectives();
   }
 

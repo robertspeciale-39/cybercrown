@@ -157,6 +157,10 @@ export function trial(opts) {
     const order = q.type === 'order' ? shuffle(q.choices.map((_, i) => i)) : null;
     const mcOrder = q.choices && q.type !== 'order' ? shuffle(q.choices.map((_, i) => i)) : null;
     let picked = new Set();
+    const rights = q.type === 'match' ? shuffle(q.pairs.map((_, i) => i)) : null;
+    let matchSel = q.type === 'match' ? q.pairs.map(() => '') : null;
+    let bits = [0, 0, 0, 0, 0, 0, 0, 0];
+    const PLACES = [128, 64, 32, 16, 8, 4, 2, 1];
 
     const head = () => `
       <div class="trial-head"><div class="trial-face"></div><div><div class="trial-title">${esc(opts.title)}</div>
@@ -174,7 +178,11 @@ export function trial(opts) {
       } else if (q.type === 'order') {
         body += `<p class="hint">Use the arrows to put these in the correct order (top = first).</p><ol class="orderlist">${order.map((ci, n) => `<li><span>${esc(q.choices[ci])}</span><button class="mini" data-up="${n}" aria-label="Move up" ${n === 0 ? 'disabled' : ''}>▲</button><button class="mini" data-down="${n}" aria-label="Move down" ${n === order.length - 1 ? 'disabled' : ''}>▼</button></li>`).join('')}</ol><button class="btn" data-seal>Seal Answer</button>`;
       } else if (q.type === 'typed') {
-        body += `<div class="typed"><input type="text" maxlength="40" aria-label="Your answer" placeholder="Type one word..." autocomplete="off"><button class="btn" data-seal>Seal Answer</button></div>`;
+        body += `<div class="typed"><input type="text" maxlength="40" aria-label="Your answer" placeholder="${q.topic === 'linux' ? 'Type the command...' : 'Type one word...'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" data-seal>Seal Answer</button></div>`;
+      } else if (q.type === 'match') {
+        body += `<p class="hint">Choose the matching description for each item, then seal your answer.</p><div class="matchlist">${q.pairs.map((pr, i) => `<label class="matchrow"><span>${esc(pr[0])}</span><select data-m="${i}"><option value="">Choose...</option>${rights.map((ri) => `<option value="${ri}" ${matchSel[i] === String(ri) ? 'selected' : ''}>${esc(q.pairs[ri][1])}</option>`).join('')}</select></label>`).join('')}</div><button class="btn" data-seal>Seal Answer</button>`;
+      } else if (q.type === 'bits') {
+        body += `<p class="hint">Click a rune to light it (1) or darken it (0). Place values are shown above each rune.</p><div class="runes">${PLACES.map((pv, i) => `<button class="rune ${bits[i] ? 'lit' : ''}" data-b="${i}" aria-pressed="${!!bits[i]}" aria-label="Place value ${pv}, ${bits[i] ? 'lit, 1' : 'dark, 0'}"><small>${pv}</small><b>${bits[i]}</b></button>`).join('')}</div><button class="btn" data-seal>Seal Answer</button>`;
       }
       m.box.innerHTML = body;
       if (opts.face) m.box.querySelector('.trial-face').appendChild(opts.face);
@@ -187,6 +195,8 @@ export function trial(opts) {
       b.querySelectorAll('.choice.check').forEach((c) => c.onclick = () => { const i = +c.dataset.i; picked.has(i) ? picked.delete(i) : picked.add(i); render(); });
       b.querySelectorAll('[data-up]').forEach((x) => x.onclick = () => { const n = +x.dataset.up; [order[n - 1], order[n]] = [order[n], order[n - 1]]; render(); m.box.querySelector(`[data-up="${n - 1}"]`)?.focus(); });
       b.querySelectorAll('[data-down]').forEach((x) => x.onclick = () => { const n = +x.dataset.down; [order[n + 1], order[n]] = [order[n], order[n + 1]]; render(); m.box.querySelector(`[data-down="${n + 1}"]`)?.focus(); });
+      b.querySelectorAll('[data-m]').forEach((x) => x.onchange = () => { matchSel[+x.dataset.m] = x.value; });
+      b.querySelectorAll('[data-b]').forEach((x) => x.onclick = () => { const i = +x.dataset.b; bits[i] = bits[i] ? 0 : 1; sfx('blip'); render(); m.box.querySelector(`[data-b="${i}"]`)?.focus(); });
       const seal = b.querySelector('[data-seal]');
       if (seal) seal.onclick = () => check();
       const inp = b.querySelector('input');
@@ -206,7 +216,9 @@ export function trial(opts) {
       if (q.type === 'mc') return pick === q.answer;
       if (q.type === 'multi') return picked.size === q.answer.length && q.answer.every((i) => picked.has(i));
       if (q.type === 'order') return order.every((ci, n) => ci === n);
-      if (q.type === 'typed') return q.answer.includes(m.box.querySelector('input').value.trim().toLowerCase());
+      if (q.type === 'typed') return q.answer.includes(m.box.querySelector('input').value.trim().toLowerCase().replace(/\s+/g, ' '));
+      if (q.type === 'match') return matchSel.every((v, i) => v === String(i));
+      if (q.type === 'bits') return bits.reduce((n, bit, i) => n + bit * PLACES[i], 0) === q.answer;
       return false;
     }
 
@@ -214,11 +226,14 @@ export function trial(opts) {
       if (q.type === 'mc') return q.choices[q.answer];
       if (q.type === 'multi') return q.answer.map((i) => q.choices[i]).join(' · ');
       if (q.type === 'order') return q.choices.map((c, i) => `${i + 1}. ${c}`).join('  ');
+      if (q.type === 'match') return q.pairs.map((p) => `${p[0]} → ${p[1]}`).join(' · ');
+      if (q.type === 'bits') return `${q.answer.toString(2).padStart(8, '0')} (${q.answer})`;
       return q.answer[0];
     }
 
     function check(pick) {
       if (q.type === 'typed' && !m.box.querySelector('input').value.trim()) return;
+      if (q.type === 'match' && matchSel.some((v) => !v)) { toast('Choose a match for every item first.'); return; }
       const ok = isRight(pick);
       if (!ok && firstTry && S.second > 0) {
         sfx('bad'); firstTry = false;
