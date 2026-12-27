@@ -41,7 +41,7 @@ export const CLASS_LOOK = {
 };
 
 const relics={"props":[".....yy.....","..yyyggyyy..",".yggggggggy.",".gbvvwwvvbg.",".gbvvwwvvbg.",".gbwwwwwwbg.",".gbvvwwvvbg.",".gbvvwwvvbg.",".gbbvwwvbbg.","..gbvvvvbg..","..gbbbbbbg..","...ggbbgg...","....yggy....",".....gg.....",".....w......","....wcq.....","...wcqcq....","..wcqcqqq...","..cqcqqqq...",".y.qqqqq.y..",".gy.qqq.yg..","..gy.q.yg...","...gyyyg....","....gbg.....","....ybg.....",".....g......",".....b......",".....b......","..........w.",".........ws.","........wsd.",".......wsd..","......wsd...",".....wsd....","....wsd.....",".g.wsd......","..ggd.......","..dgg.......",".db..g......","db..........","............","............",".....yy.....","....yggy....","...ygwwgy...","..ygwccwgy..","..ggcqqcgg..","...ggccgg...","....yggy....",".....gg.....","....g..g....","...g....g...","..y......y..","............","............","............",".....ggg....","....gyyyg...","...yg...b...","...gb..yg...","...gb..g....","....gb......",".....gb.....",".....gb.....","....yyg.....","....gb......","....gb......","....gb......","....gb......","....gb......"],"legend":{"y":"#fff5a4","g":"#e3a849","b":"#85412e","w":"#fbfff1","v":"#3768ba","c":"#78ffff","q":"#8659e0","d":"#464968","s":"#9bc4d8"}}
-function artist(ctx,unit=1,X=0,Y=0){
+export function artist(ctx,unit=1,X=0,Y=0){
  function r(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(X+Math.round(unit*x),Y+Math.round(unit*y),Math.max(1,Math.round(w*unit)),Math.max(1,Math.round(h*unit)))}
  function poly(c,...pts){
  let ys=pts.filter((_,i)=>i%2),lo=Math.min(...ys),hi=Math.max(...ys)

@@ -1,3 +1,4 @@
+import { routes, buildVillage } from '../villages.js';
 import Phaser from 'phaser';
 import { groundCanvas, treeCanvas, houseCanvas, guildHallCanvas, landmarkCanvas, blightCrystal, boardCanvas, signCanvas, fenceCanvas, addCharTexture, portrait, canvas, OUT, rng } from '../art.js';
 import { ui, el, say, trial, toast, sfx, modal, showHud, renderHud } from '../ui.js';
@@ -40,8 +41,71 @@ export default class Town extends Phaser.Scene {
     this.st = S.town[id];
     this.tex();
     this.physics.world.setBounds(0, 0, W * T, H * T);
-    this.terrain = this.add.image(0, 0, `${id}-ground`).setOrigin(0);
     this.solid = this.physics.add.staticGroup();
+    this.route = routes[id];
+    this.target = this.near = null;
+    if (this.route) this.createVillage();
+    else this.createClassic(id, D);
+
+    // player
+    addCharTexture(this, 'hero', S.hero);
+    this.player = this.physics.add.sprite(this.route ? 107 : 40, this.route ? 273 : 244, 'hero', 6).setScale(0.5).setOrigin(0.5, 1);
+    this.player.body.setSize(20, 12).setOffset(6, 36);
+    this.player.setCollideWorldBounds(true);
+    this.physics.add.collider(this.player, this.solid);
+    this.dir = 'right';
+
+    const cam = this.cameras.main;
+    cam.setBounds(0, 0, W * T, H * T); cam.setZoom(this.route ? 1.5 : 2); cam.startFollow(this.player, true, 0.15, 0.15); cam.setRoundPixels(true);
+
+    // interactables
+    this.spots = [
+      { x: 356, y: 196, label: `Talk to ${D.guild.name}`, fn: () => this.guild(), marker: () => !this.st.guild },
+      { x: 424, y: 262, label: `Talk to ${D.elder.name}`, fn: () => this.elder(), marker: () => this.st.guild && !this.st.elder },
+      { x: 384, y: 262, label: `Inspect ${D.landmarkName}`, fn: () => this.ritual(), marker: () => this.st.elder && !this.st.complete, r: 30 },
+      { x: 560, y: 210, label: `Shop with ${D.shop.name}`, fn: () => this.shop() },
+      { x: 410, y: 196, label: `Talk to ${D.amb[0].name}`, fn: () => this.ambient(0) },
+      { x: 120, y: 290, label: `Talk to ${D.amb[1].name}`, fn: () => this.ambient(1) },
+      { x: 286, y: 240, label: 'Read the notice board', fn: () => this.board(), marker: () => S.hero.cls === 'pathfinder' && !this.st.board },
+      { x: 40, y: 220, label: 'Return to the realm map', fn: () => this.leave() },
+    ];
+    if (this.route) {
+      const [guild, elder, shop, visitor, local, board, exit] = this.route;
+      [guild, elder, [384, 249], shop, visitor, local, board, exit].forEach(([x, y], i) => {
+        Object.assign(this.spots[i], { x, y });
+      });
+      this.spots[7].marker = () => this.st.complete;
+    }
+    this.spots.forEach((s) => { s.mk = this.add.image(s.x, s.y - 34, 'mark').setDepth(9999).setVisible(false); this.tweens.add({ targets: s.mk, y: s.y - 38, duration: 500, yoyo: true, repeat: -1 }); });
+
+    // input
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE,ENTER');
+    ['E', 'SPACE', 'ENTER'].forEach((k) => this.keys[k].on('down', () => { if (!ui.busy && this.near) this.near.fn(); }));
+    this.input.on('pointerdown', (p) => {
+      if (ui.busy) return;
+      const hit = this.spots.find((s) => Phaser.Math.Distance.Between(p.worldX, p.worldY, s.x, s.y - 10) < 18);
+      if (hit && hit === this.near) { hit.fn(); return; }
+      this.target = { x: p.worldX, y: p.worldY + 4 };
+    });
+    this.input.keyboard.disableGlobalCapture();
+
+    this.prompt = el('button', 'interact'); this.prompt.style.display = 'none';
+    this.prompt.onclick = () => this.near && !ui.busy && this.near.fn();
+    document.getElementById('ui').appendChild(this.prompt);
+    this.events.once('shutdown', () => this.prompt.remove());
+
+    showHud();
+    this.objectives();
+    if (!this.st.entered) {
+      this.st.entered = true;
+      if (S.hero.cls === 'ciphermage') { S.insight++; renderHud(); }
+      save();
+      this.time.delayedCall(250, () => say(D.name, null, D.intro));
+    }
+  }
+
+  createClassic(id, D) {
+    this.terrain = this.add.image(0, 0, `${id}-ground`).setOrigin(0);
 
     // buildings & props
     const [r0, r1, r2] = D.roofs.map((_, i) => `${id}-house${i}`);
@@ -83,53 +147,58 @@ export default class Town extends Phaser.Scene {
     this.npc('amb0', D.amb[0].o, 410, 196);
     this.npc('amb1', D.amb[1].o, 120, 290);
 
-    // player
-    addCharTexture(this, 'hero', S.hero);
-    this.player = this.physics.add.sprite(40, 244, 'hero', 6).setScale(0.5).setOrigin(0.5, 1);
-    this.player.body.setSize(20, 12).setOffset(6, 36);
-    this.player.setCollideWorldBounds(true);
-    this.physics.add.collider(this.player, this.solid);
-    this.dir = 'right';
+  }
 
-    const cam = this.cameras.main;
-    cam.setBounds(0, 0, W * T, H * T); cam.setZoom(2); cam.startFollow(this.player, true, 0.15, 0.15); cam.setRoundPixels(true);
-
-    // interactables
-    this.spots = [
-      { x: 356, y: 196, label: `Talk to ${D.guild.name}`, fn: () => this.guild(), marker: () => !this.st.guild },
-      { x: 424, y: 262, label: `Talk to ${D.elder.name}`, fn: () => this.elder(), marker: () => this.st.guild && !this.st.elder },
-      { x: 384, y: 262, label: `Inspect ${D.landmarkName}`, fn: () => this.ritual(), marker: () => this.st.elder && !this.st.complete, r: 30 },
-      { x: 560, y: 210, label: `Shop with ${D.shop.name}`, fn: () => this.shop() },
-      { x: 410, y: 196, label: `Talk to ${D.amb[0].name}`, fn: () => this.ambient(0) },
-      { x: 120, y: 290, label: `Talk to ${D.amb[1].name}`, fn: () => this.ambient(1) },
-      { x: 286, y: 240, label: 'Read the notice board', fn: () => this.board(), marker: () => S.hero.cls === 'pathfinder' && !this.st.board },
-      { x: 40, y: 220, label: 'Return to the realm map', fn: () => this.leave() },
-    ];
-    this.spots.forEach((s) => { s.mk = this.add.image(s.x, s.y - 34, 'mark').setDepth(9999).setVisible(false); this.tweens.add({ targets: s.mk, y: s.y - 38, duration: 500, yoyo: true, repeat: -1 }); });
-
-    // input
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE,ENTER');
-    ['E', 'SPACE', 'ENTER'].forEach((k) => this.keys[k].on('down', () => { if (!ui.busy && this.near) this.near.fn(); }));
-    this.input.on('pointerdown', (p) => {
-      if (ui.busy) return;
-      const hit = this.spots.find((s) => Phaser.Math.Distance.Between(p.worldX, p.worldY, s.x, s.y - 10) < 18);
-      if (hit && hit === this.near) { hit.fn(); return; }
-      this.target = { x: p.worldX, y: p.worldY + 4 };
+  createVillage() {
+    this.villageAssets = [];
+    this.paintVillage();
+    for (const [x, y, w, h] of this.village.solids) {
+      this.solid.add(this.add.zone(x + w / 2, y + h / 2, w, h));
+    }
+    const people = [this.D.guild, this.D.elder, this.D.shop, ...this.D.amb];
+    people.forEach((person, i) => this.npc(['guild','elder','shop','amb0','amb1'][i], person.o, ...this.route[i]));
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.time.addEvent({ delay: 100, loop: true, callback: () => this.animateVillage(this.time.now / 1000) });
+    }
+    this.events.once('shutdown', () => {
+      this.releaseVillage();
+      this.village = null;
     });
-    this.input.keyboard.disableGlobalCapture();
+  }
 
-    this.prompt = el('button', 'interact'); this.prompt.style.display = 'none';
-    this.prompt.onclick = () => this.near && !ui.busy && this.near.fn();
-    document.getElementById('ui').appendChild(this.prompt);
-    this.events.once('shutdown', () => this.prompt.remove());
+  releaseVillage() {
+    for (const { image, key } of this.villageAssets) {
+      if (image.scene) image.destroy();
+      if (this.textures.exists(key)) this.textures.remove(key);
+    }
+    this.villageAssets = [];
+  }
 
-    showHud();
-    this.objectives();
-    if (!this.st.entered) {
-      this.st.entered = true;
-      if (S.hero.cls === 'ciphermage') { S.insight++; renderHud(); }
-      save();
-      this.time.delayedCall(250, () => say(D.name, null, D.intro));
+  paintVillage() {
+    this.releaseVillage();
+    const stage = this.st.complete ? 2 : this.st.r1 ? 1 : 0;
+    const map = this.village = buildVillage(this.id, this.D, stage);
+    const draw = (canvas, x, y, z) => {
+      const key = 'village-art-' + this.villageAssets.length;
+      const texture = this.textures.addCanvas(key, canvas);
+      const image = this.add.image(x, y, key).setOrigin(0).setDepth(z);
+      this.villageAssets.push({ image, key });
+      return { image, texture };
+    };
+    draw(map.bg, 0, 0, -1);
+    for (const prop of map.scene) prop.image = draw(prop.im, prop.x, prop.y, prop.z).image;
+    const [effects, ctx] = canvas(W * T, H * T);
+    map.context = ctx;
+    map.overlay = draw(effects, 0, 0, 900).texture;
+    this.animateVillage(0);
+  }
+
+  animateVillage(t) {
+    const map = this.village;
+    map.effects(map.context, t);
+    map.overlay.refresh();
+    for (const prop of map.scene) {
+      if (prop.boat) prop.image.y = prop.y + Math.round(Math.sin(t * 2 + prop.x) * 2);
     }
   }
 
@@ -219,7 +288,7 @@ export default class Town extends Phaser.Scene {
 
   async elder() {
     const D = this.D, e = D.elder;
-    if (!this.st.guild) { await say(e.name, this.face(e.o), `A Warden? Good. But ${D.guild.name} will want to see you first. The Guild Hall is just north of here.`); return; }
+    if (!this.st.guild) { await say(e.name, this.face(e.o), `A Warden? Good. But ${D.guild.name} will want to see you first. The Guild Hall is ${this.id === 'stormwatch' ? 'northwest' : 'just north'} of here.`); return; }
     if (this.st.elder) { await say(e.name, this.face(e.o), this.st.complete ? e.done : `Only the ${D.ritual} can break the curse. Stand before ${D.landmarkName} when you are ready.`); return; }
     await say(e.name, this.face(e.o), e.story);
     const ok = await this.quiz('A Plea for Help', e.o, `${e.name} asks:`);
@@ -231,6 +300,7 @@ export default class Town extends Phaser.Scene {
 
   // Rebuild from saved flags on entry as well as after each success.
   drawRitual() {
+    if (this.route) return this.paintVillage();
     const g = this.ritualArt.clear();
     const stage = this.st.complete ? 2 : this.st.r1 ? 1 : 0;
     const light = [0xca7bff, 0x8de9ff, 0xa2ffc8][stage];
@@ -292,8 +362,8 @@ export default class Town extends Phaser.Scene {
     const D = this.D;
     sfx('win');
     this.cameras.main.flash(600, 220, 200, 255);
-    this.landmark.setTexture(`${this.id}-lm-clean`);
-    this.crystals.forEach((c, i) => this.tweens.add({ targets: c, y: c.y - 30, alpha: 0, angle: 90, duration: 700, delay: i * 80, onComplete: () => c.destroy() }));
+    if (!this.route) this.landmark.setTexture(`${this.id}-lm-clean`);
+    if (!this.route) this.crystals.forEach((c, i) => this.tweens.add({ targets: c, y: c.y - 30, alpha: 0, angle: 90, duration: 700, delay: i * 80, onComplete: () => c.destroy() }));
     this.st.complete = true; this.drawRitual(); S.gold += 30; S.elixirs += 1; save(); renderHud(); this.objectives();
     await say(D.name, null, D.cleanse);
     const allDone = TOWN_IDS.every((t) => S.town[t]?.complete);
@@ -367,6 +437,13 @@ export default class Town extends Phaser.Scene {
     } else { p.anims.stop(); p.setFrame(['down', 'left', 'right', 'up'].indexOf(this.dir) * 3); }
     this.lx = p.x; this.ly = p.y;
     p.setDepth(p.y);
+    if (this.route) {
+      for (const o of this.village.scene) {
+        if (o.im.height < 30) continue;
+        const behind = p.y < o.z && p.y > o.y && p.x > o.x && p.x < o.x + o.im.width;
+        o.image.setAlpha(behind ? 0.45 : 1);
+      }
+    }
 
     let best = null, bd = 1e9;
     this.spots.forEach((s) => {
@@ -374,7 +451,7 @@ export default class Town extends Phaser.Scene {
       const d = Phaser.Math.Distance.Between(p.x, p.y, s.x, s.y);
       if (d < (s.r || 26) && d < bd) { best = s; bd = d; }
     });
-    if (best !== this.near) {
+    if (best !== this.near || (best && this.prompt.style.display === 'none')) {
       this.near = best;
       this.prompt.style.display = best ? 'block' : 'none';
       if (best) this.prompt.innerHTML = `<kbd>E</kbd> ${best.label}`;
