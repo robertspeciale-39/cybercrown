@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { canvas, bossCanvas, addCharTexture, rng } from '../art.js';
+import { canvas, bossCanvas, phaseLights, addCharTexture, rng } from '../art.js';
 import { ui, el, say, trial, sfx, showHud, renderHud } from '../ui.js';
 import { S, save, drawQuestion, record, derived, roll } from '../state.js';
 import { QUESTIONS } from '../questions.js';
@@ -38,18 +38,28 @@ export default class Boss extends Phaser.Scene {
     // Guard: the boss can only be fought once every town is cleansed
     if (!TOWN_IDS.every((t) => S.town[t]?.complete)) { this.scene.start('Overworld'); return; }
     if (!this.textures.exists('throne')) this.textures.addCanvas('throne', throneRoom());
-    ['boss0', 'boss1'].forEach((k, i) => { if (!this.textures.exists(k)) this.textures.addCanvas(k, bossCanvas(i)); });
+    if (S.bossHp == null) S.bossHp = BOSS_MAX;
+    for (const phase of [1, 2, 3]) for (const frame of [0, 1]) {
+      const key = `king-${phase}-${frame}`;
+      if (!this.textures.exists(key)) this.textures.addCanvas(key, bossCanvas(frame, phase));
+    }
     this.add.image(320, 180, 'throne');
-    this.aura = this.add.circle(440, 168, 80, 0x39ff88, 0.08);
-    this.boss = this.add.image(440, 178, 'boss0').setScale(3);
-    this.tweens.add({ targets: [this.boss, this.aura], y: '-=8', duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    this.time.addEvent({ delay: 400, loop: true, callback: () => this.boss.setTexture(this.boss.texture.key === 'boss0' ? 'boss1' : 'boss0') });
+    this.aura = this.add.circle(440, 168, 103, 0x55ffaf, 0.10);
+    this.magic = this.add.graphics();
+    this.tick = 0;
+    this.boss = this.add.image(440, 178, `king-${this.phase()}-0`).setScale(5);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.tweens.add({ targets: [this.boss, this.aura], y: '-=8', duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      this.magicTimer = this.time.addEvent({ delay: 90, loop: true, callback: () => {
+        this.tick++;
+        this.drawMagic();
+      } });
+    } else this.magicTimer = null;
     addCharTexture(this, 'hero', S.hero);
     this.hero = this.add.sprite(170, 252, 'hero', 6).setScale(4).setOrigin(0.5, 1);
 
     showHud();
     ui.objectives = [{ text: 'Defeat the Hollow King and reclaim the Cyber Crown', done: false }];
-    if (S.bossHp == null) S.bossHp = BOSS_MAX;
     this.bar = el('div', 'bossbar');
     document.getElementById('ui').appendChild(this.bar);
     this.events.once('shutdown', () => this.bar.remove());
@@ -58,7 +68,37 @@ export default class Boss extends Phaser.Scene {
     this.time.delayedCall(300, () => this.fight());
   }
 
+  drawMagic() {
+    const ph = this.phase(), light = phaseLights[ph - 1], t = this.tick;
+    const g = this.magic.clear();
+    this.boss.setTexture(`king-${ph}-${Math.floor(t / 5) % 2}`);
+    this.aura.setFillStyle(light, 0.12);
+    for (let i = 0; i < 36; i++) {
+      const a = i * Math.PI / 18 + t / 90;
+      g.fillStyle(light, 0.84).fillRect(Math.round(438 + 110 * Math.sin(a)), Math.round(166 + 110 * Math.cos(a)), 4, 4);
+    }
+    for (const x of [295, 580]) {
+      g.fillStyle(0x997047).fillRect(x, 209, 9, 60);
+      g.fillStyle(0xeeb65b).fillRect(x - 10, 204, 29, 9);
+      g.fillStyle(light, 0.14).fillCircle(x + 4, 191, 24);
+      for (let j = 0; j < 8; j++) {
+        g.fillStyle(j < 4 ? 0xfff5aa : light).fillRect(Math.round(x - 8 + j * 1.5 + Math.sin(t / 3 + j) * 3), 200 - j * 4, 22 - j * 2, 5);
+      }
+    }
+    if (ph === 2 && S.tome.length) {
+      g.fillStyle(0x744439).fillRect(230, 116, 86, 54);
+      for (const x of [235, 275]) {
+        g.fillStyle(0xffe0ac).fillRect(x, 110, 37, 52);
+        for (let j = 0; j < 5; j++) g.fillStyle(0x73348e).fillRect(x + 5, 120 + j * 7, 26 - j * 2, 3);
+      }
+    }
+    if (ph === 3) for (let i = 0; i < 48; i++) {
+      g.fillStyle(light).fillRect(280 + i * 7, 280 - (i * 33 + t * 3) % 205, 3, 6);
+    }
+  }
+
   drawBar() {
+    this.drawMagic();
     this.bar.innerHTML = `<div class="bossname">The Hollow King</div><div class="bosshp"><div style="width:${(S.bossHp / BOSS_MAX) * 100}%"></div></div>`;
   }
 
@@ -85,7 +125,7 @@ export default class Boss extends Phaser.Scene {
         lastPhase = ph;
         this.cameras.main.shake(400, 0.01);
         if (ph === 2) await say(king, null, S.tome.length ? 'Enough! I call upon your own failures. Every riddle you missed is bound in your Cursed Tome, and now it turns against you!' : 'Enough! Rise, my Blight! ...What? Your Cursed Tome is empty? Then face my sharpest riddles!');
-        if (ph === 3) { this.aura.setFillStyle(0xff4a4a, 0.12); await say(king, null, 'NO! The Crown slips... I will not fall to a Warden! Feel my full wrath!'); }
+        if (ph === 3) { await say(king, null, 'NO! The Crown slips... I will not fall to a Warden! Feel my full wrath!'); }
       }
       const { q, tome } = this.nextQuestion();
       const title = ph === 1 ? 'The Hollow King\'s Riddle' : ph === 2 ? (tome ? 'From your Cursed Tome' : 'The Blight\'s Riddle') : 'Final Wrath';
@@ -123,7 +163,7 @@ export default class Boss extends Phaser.Scene {
   bossHit(dmg) {
     return new Promise((res) => {
       sfx('bad');
-      const bolt = this.add.circle(400, 150, 10, 0x39ff88);
+      const bolt = this.add.circle(400, 150, 10, phaseLights[this.phase() - 1]);
       this.tweens.add({
         targets: bolt, x: this.hero.x, y: this.hero.y - 50, duration: 300,
         onComplete: () => {
@@ -144,6 +184,8 @@ export default class Boss extends Phaser.Scene {
   }
 
   async victory() {
+    this.magicTimer?.remove();
+    this.magic.clear();
     sfx('win');
     this.cameras.main.flash(800, 255, 255, 255);
     this.tweens.killTweensOf([this.boss, this.aura]);

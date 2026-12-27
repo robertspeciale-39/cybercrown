@@ -273,17 +273,59 @@ export function guildHallCanvas() {
   return c;
 }
 
+// Hand-authored sprite grids. Transparent pixels leave the scene visible.
+const spriteInk = {"l":"#e4ffce","e":"#55ffaf","k":"#160f21","d":"#281737","p":"#503074","r":"#8754ac","g":"#e3a841","y":"#fff09c","b":"#81462d","w":"#fff0cd","a":"#ad97a0","s":"#59506a","h":"#ffc080","o":"#573129"};
+function stamp(ctx, rows, colors) {
+  rows.forEach((row, y) => [...row].forEach((key, x) => {
+    if (key === '.') return;
+    ctx.fillStyle = colors[key];
+    ctx.fillRect(x, y, 1, 1);
+  }));
+}
+
+const wellRows = [
+  '...............yy...............',
+  '..............gggg..............',
+  '.............brrrrb.............',
+  '...........brrhhhhrrb...........',
+  '.........brrhhrrrrhhrrb.........',
+  '.......brrhhrrbbbbrrhhrrb.......',
+  '.....brrhhrrbboooobbrrhhrrb.....',
+  '...brrhhrrbbooggggoobbrrhhrrb...',
+  '.brrhhrrbbooggboobggoobbrrhhrrb.',
+  'brrrrrbbooobboooooobbooobbrrrrrb',
+  '..boogbbbbbbbbbbbbbbbbbbbbgoob..',
+  '...ogbo........oo........obgo...',
+  '...ogbo........oo........obgo...',
+  '...ogbo........oo........obgo...',
+  '...ogbo........oo........obgo...',
+  '..bggggggggggggggggggggggggggb..',
+  '...ogbo........oo........obgo...',
+  '...ogbo........oo........obgo...',
+  '...ogbo........oo........obgo...',
+  '...ogbo...aaaaaaaaaaaa...obgo...',
+  '...ogboaaawwwwwwwwwwwwaaaobgo...',
+  '...aaaawwwkkkkkkkkkkkkwwwaaaa...',
+  '..awwwkkkppppprrrrpppppkkkwwwa..',
+  '.akkppprrrhhhhhhhhhhhhrrrpppkka.',
+  '.awwaaaaaaaaaaaaaaaaaaaaaaaawwa.',
+  '.aaakwwwwkaaakwwwwkaaakwwwwkaaa.',
+  '..sskassskaaskaaaaksaaksssakss..',
+  '..ssssssssssssssssssssssssssss..',
+  '..aakaasssskaaakkaaakssssaakaa..',
+  '..sskssaaaaksassssaskaaaasskss..',
+  '...ssssssssssssssssssssssssss...',
+  '.....kkkkkkkkkkkkkkkkkkkkkk.....',
+];
 export function wellCanvas(cursed) {
   const [c, ctx] = canvas(32, 34);
-  const p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
-  if (cursed) { p(0, 20, 32, 14, 'rgba(140,60,200,0.35)'); }
-  p(3, 30, 26, 3, 'rgba(0,0,0,0.25)');
-  p(5, 0, 22, 6, OUT); p(6, 1, 20, 4, '#9c3b2c');
-  p(6, 5, 3, 16, OUT); p(23, 5, 3, 16, OUT); p(7, 5, 1, 15, '#6b4526'); p(24, 5, 1, 15, '#6b4526');
-  p(3, 18, 26, 13, OUT); p(4, 19, 24, 11, '#8e8a80');
-  p(4, 24, 24, 1, '#6e6a62'); p(10, 19, 1, 5, '#6e6a62'); p(20, 25, 1, 5, '#6e6a62');
-  p(6, 19, 20, 3, cursed ? '#7b2fd0' : '#3b6fb6');
-  if (cursed) { p(9, 18, 2, 2, '#c58cff'); p(19, 17, 2, 2, '#c58cff'); }
+  const water = cursed ? '#ca7bff' : '#7ff0db';
+  ctx.translate(0, 2);
+  stamp(ctx, wellRows, { ...spriteInk, r: '#a44132', h: '#eb8350', p: water });
+  ctx.fillStyle = water;
+  ctx.fillRect(10, 23, 12, 1);
+  ctx.fillStyle = cursed ? '#f5ceff' : '#efffff';
+  ctx.fillRect(12, 23, 4, 1);
   return c;
 }
 
@@ -319,32 +361,59 @@ export function fenceCanvas() {
   return c;
 }
 
-// ---------- The Hollow King (64x64) ----------
-export function bossCanvas(frame = 0) {
-  const [c, ctx] = canvas(64, 64);
-  const p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
-  const robe = '#2a1838', robe2 = '#1a0f24', bone = '#d9d4c4', bone2 = '#a8a294', glow = '#39ff88', gold = '#d4a017';
-  // robe (trapezoid with tattered hem)
-  for (let y = 22; y < 60; y++) {
-    const half = 8 + Math.floor((y - 22) * 0.55);
-    p(32 - half - 1, y, half * 2 + 2, 1, OUT); p(32 - half, y, half * 2, 1, y % 5 === 0 ? robe2 : robe);
-  }
-  for (let x = 12; x < 52; x += 4) p(x, 58 + ((x + frame) % 3), 3, 4, robe2);
-  p(30, 24, 4, 34, robe2); p(28, 26, 8, 2, gold); // sash
-  // shoulders / mantle
-  p(16, 20, 32, 7, OUT); p(17, 21, 30, 5, '#3b2450'); p(17, 21, 30, 1, gold);
-  // skull
-  p(23, 5, 18, 17, OUT); p(24, 6, 16, 15, bone); p(24, 18, 16, 3, bone2);
-  p(27, 10, 4, 4, OUT); p(33, 10, 4, 4, OUT); p(28, 11, 2, 2, glow); p(34, 11, 2, 2, glow);
-  p(31, 15, 2, 2, OUT); p(27, 18, 10, 1, OUT); for (let x = 28; x < 37; x += 2) p(x, 19, 1, 2, OUT);
-  // the Cyber Crown
-  p(22, 0, 20, 7, OUT); p(23, 3, 18, 3, gold); p(23, 1, 3, 2, gold); p(30, 0, 4, 3, gold); p(38, 1, 3, 2, gold);
-  p(31, 3, 2, 2, glow); p(25, 4, 1, 1, '#7affb8'); p(38, 4, 1, 1, '#7affb8');
-  // skeletal arms + staff
-  p(10, 26, 8, 4, OUT); p(11, 27, 6, 2, bone2); p(8, 28, 4, 6, OUT); p(9, 29, 2, 4, bone);
-  p(6, 8, 3, 54, OUT); p(7, 9, 1, 52, '#4a3326');
-  p(2, 2, 11, 10, OUT); p(3, 3, 9, 8, frame ? '#7affb8' : glow); p(5, 5, 3, 3, '#e8fff2');
-  p(46, 26, 8, 4, OUT); p(47, 27, 6, 2, bone2); p(52, 28, 4, 6, OUT); p(53, 29, 2, 4, bone);
+// ---------- The Hollow King (40x40) ----------
+const kingRows = [
+  '...................ll...................',
+  '............y......gg......y............',
+  '............yg..y..gg..y..gy............',
+  '............yg..g.gggg.g..gy............',
+  '............ggggyggeeggygggg............',
+  '.............bygggellegggyb.............',
+  '.............ggbbggggggbbgg.............',
+  '............pdbwwwwwwwwwwbdp............',
+  '...........pddawwwwwwwwwwaddp...........',
+  '..........ppdkaawwwwwwwwaakdpp..........',
+  '.........pppdkakkkawwakkkakdppp.........',
+  '........pprpdkkelekkkkelekkdprpp........',
+  '.....y..prrppkaeeekkkkeeeakpprrp..y.....',
+  '.....gyprrpddkwaaawkkwaaawkddprrpyg.....',
+  '......ggppdddkkaawwwwwwaakkdddppgg......',
+  '.....ppgyyddpdkakwkwwkwkakdpddyygpp.....',
+  '....prrpbgggddkaaaaaaaaaakddgggbprrp....',
+  '...prrpppdbygggkkkkkkkkkkgggybdppprrp...',
+  '..prpppdddddbgggyggggggygggbdddddppprp..',
+  '..pdddbbbbdpppdbgygllgygbdpppdbbbbdddp..',
+  '..bbggggggbdrpppbggeeggbppprdbggggggbb..',
+  '..gpppppppgdrppppbggggbpppprdgpppppppg..',
+  '..ppdddddppdrpdpppbggbpppdprdppdddddpp..',
+  '...ddkaakkpdrpddppbggbppddprdpkkaakdd...',
+  '....kwawwkddppddppbggbppddppddkwwawk....',
+  '...kwwawwkddppddppbggbppddppddkwwawwk...',
+  '...kakakakdprpddppbggbppddprpdkakakak...',
+  '......kkkdprrpdppdbggbdppdprrpdkkk......',
+  '........dprpppdppdbggbdppdppprpd........',
+  '.......dprpppddppdbggbdppddppprpd.......',
+  '......dprppdpddppdbggbdppddpdpprpd......',
+  '.....dprppdpdddppdbggbdppdddpdpprpd.....',
+  '....dprppddpddpppdbggbdpppddpddpprpd....',
+  '...dprppddppddppdbggggbdppddppddpprpd...',
+  '..dprppddppddppdbggddggbdppddppddpprpd..',
+  '.dprpddpppddppdbggddddggbdppddpppddprpd.',
+  '.ppdddpppddppdbggddppddggbdppddpppdddpp.',
+  '.pd..ppdd.ppdbgd..pppp..dgbdpp.ddpp..dp.',
+  '.d...pd...pdbd....pddp....dbdp...dp...d.',
+  '.....d....pd.......dd.......dp....d.....',
+];
+export const phaseLights = [0x55ffaf, 0xcb81ff, 0xff6655];
+export function bossCanvas(frame = 0, phase = 1) {
+  const [c, ctx] = canvas(40, 40);
+  const i = phase - 1;
+  stamp(ctx, kingRows, {
+    ...spriteInk, e: '#' + phaseLights[i].toString(16),
+    l: frame ? '#ffffff' : spriteInk.l,
+    p: ['#503074', '#703eb0', '#872941'][i],
+    r: ['#8754ac', '#c180ff', '#ed6347'][i],
+  });
   return c;
 }
 

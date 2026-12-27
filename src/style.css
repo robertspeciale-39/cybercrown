@@ -4,14 +4,28 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--night); overflow: hidden; }
-body { font-family: 'Pixelify Sans', system-ui, sans-serif; font-size: 18px; color: var(--ink); }
+body { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 18px; color: var(--ink); }
 * { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
 body.big { font-size: 22px; }
 #game { position: fixed; inset: 0; }
 #game canvas { image-rendering: pixelated; }
 #ui { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 #ui > * { pointer-events: auto; }
-h1, h2, h3, .trial-title, .dlg-name, .bossname { font-family: 'Jacquard 12', serif; font-weight: 400; margin: 0 0 .3em; }
+/* Reserve ornate lettering for display, and pixel lettering for game chrome. */
+h2, h3, .trial-title, .dlg-name {
+  font-family: Georgia, Cambria, 'Times New Roman', serif;
+  font-weight: 700;
+  margin: 0 0 .35em;
+  overflow-wrap: anywhere;
+}
+.hud, .interact, .menu-btns, .tagline { font-family: 'Pixelify Sans', system-ui, sans-serif; }
+.menu-btns .btn { font-weight: 700; }
+.dlg-text { font-family: Georgia, Cambria, serif; }
+.dlg-body { min-width: 0; }
+.prompt, .choice, .explain, .dlg-text { overflow-wrap: anywhere; }
+.explain { line-height: 1.5; }
+
+h1, .bossname { font-family: 'Jacquard 12', serif; font-weight: 400; margin: 0 0 .3em; }
 button { font-family: inherit; font-size: inherit; }
 :focus-visible { outline: 3px solid #ffd54a; outline-offset: 2px; }
 
@@ -63,12 +77,12 @@ input.err { border-color: var(--red) !important; animation: shake .3s; }
 .stattable th, .stattable td { border: 2px solid var(--ink); padding: .2em .8em; }
 
 /* dialogue */
-.dialog { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(96vw, 860px); display: flex; gap: 12px; background: var(--parch); border: 4px solid var(--iron); outline: 3px solid var(--parch2); outline-offset: -9px; border-radius: 6px; padding: 14px 16px; z-index: 25; box-shadow: 0 8px 0 rgba(0,0,0,.4); cursor: pointer; }
+.dialog { max-height: 85vh; overflow: auto; position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(96vw, 860px); display: flex; gap: 12px; background: var(--parch); border: 4px solid var(--iron); outline: 3px solid var(--parch2); outline-offset: -9px; border-radius: 6px; padding: 14px 16px; z-index: 25; box-shadow: 0 8px 0 rgba(0,0,0,.4); cursor: pointer; }
 .dlg-face canvas { width: 80px; height: 80px; image-rendering: pixelated; border: 3px solid var(--ink); display: block; }
 .dlg-face:empty { display: none; }
 .dlg-body { flex: 1; }
-.dlg-name { font-size: 1.5em; color: #5a2a14; }
-.dlg-text { min-height: 2.6em; line-height: 1.35; }
+.dlg-name { font-size: 1.22em; color: #5a2a14; }
+.dlg-text { min-height: 2.6em; line-height: 1.5; }
 .dlg-choices { display: flex; justify-content: flex-end; flex-wrap: wrap; margin-top: .4em; }
 
 /* trials */
@@ -76,7 +90,7 @@ input.err { border-color: var(--red) !important; animation: shake .3s; }
 .trial-head { display: flex; gap: 12px; align-items: center; }
 .trial-face canvas { width: 64px; height: 64px; image-rendering: pixelated; border: 3px solid var(--ink); display: block; }
 .trial-face:empty { display: none; }
-.trial-title { font-size: 1.8em; color: #5a2a14; line-height: 1; }
+.trial-title { font-size: clamp(1.25rem, 3vw, 1.7rem); color: #5a2a14; line-height: 1.18; }
 .trial-intro { font-style: italic; opacity: .85; }
 .topic-tag { display: inline-block; background: var(--iron); color: #f2d47a; font-size: .75em; padding: .15em .6em; border-radius: 3px; margin-top: .5em; }
 .prompt { font-size: 1.08em; line-height: 1.4; font-weight: 700; }
@@ -93,7 +107,7 @@ input.err { border-color: var(--red) !important; animation: shake .3s; }
 .mini { background: var(--iron); color: #fbefd0; border: 2px solid var(--ink); border-radius: 3px; cursor: pointer; padding: .1em .5em; }
 .mini:disabled { opacity: .3; }
 .typed { display: flex; gap: 6px; align-items: center; }
-.typed input { flex: 1; font: inherit; padding: .5em; border: 3px solid var(--ink); background: #fffaf0; }
+.typed input { flex: 1; min-width: 0; font: inherit; font-family: Consolas, ui-monospace, monospace; padding: .5em; border: 3px solid var(--ink); background: #fffaf0; }
 .second { text-align: center; }
 .matchlist { display: grid; gap: 8px; }
 .matchrow { display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr); gap: 8px; align-items: center; background: #fffaf0; border: 3px solid var(--ink); border-radius: 4px; padding: .4em .6em; margin: 0 !important; }

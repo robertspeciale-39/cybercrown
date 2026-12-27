@@ -40,7 +40,7 @@ export default class Town extends Phaser.Scene {
     this.st = S.town[id];
     this.tex();
     this.physics.world.setBounds(0, 0, W * T, H * T);
-    this.add.image(0, 0, `${id}-ground`).setOrigin(0);
+    this.terrain = this.add.image(0, 0, `${id}-ground`).setOrigin(0);
     this.solid = this.physics.add.staticGroup();
 
     // buildings & props
@@ -57,6 +57,16 @@ export default class Town extends Phaser.Scene {
     this.prop('sign', 40, 214, 0.3);
     for (let x = 104; x < 200; x += 16) this.prop('fence', x, 214, 1);
     for (let x = 456; x < 600; x += 16) this.prop('fence', x, 436, 1);
+    this.ritualArt = this.add.graphics().setDepth(257);
+    this.terrainStage = -1;
+    this.ritualTick = 0;
+    this.drawRitual();
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.time.addEvent({ delay: 110, loop: true, callback: () => {
+        this.ritualTick++;
+        this.drawRitual();
+      } });
+    }
     this.crystals = [];
     if (!this.st.complete) [[344, 266], [426, 236], [346, 230], [420, 272], [384, 284]].forEach(([x, y]) => this.crystals.push(this.add.image(x, y, 'crystal').setOrigin(0.5, 1).setDepth(y)));
 
@@ -212,6 +222,41 @@ export default class Town extends Phaser.Scene {
     } else await say(e.name, this.face(e.o), 'Hmm, that\'s not right, and I can\'t trust the ritual to someone who doesn\'t understand. Think it over and talk to me again.');
   }
 
+  // Rebuild from saved flags on entry as well as after each success.
+  drawRitual() {
+    const g = this.ritualArt.clear();
+    const stage = this.st.complete ? 2 : this.st.r1 ? 1 : 0;
+    const light = [0xca7bff, 0x8de9ff, 0xa2ffc8][stage];
+    if (this.terrainStage !== stage) {
+      this.terrain.setTint([0xc8b7e5, 0xe6def7, 0xffffff][stage]);
+      this.terrainStage = stage;
+    }
+    const tick = this.ritualTick;
+    for (const [i, x] of [352, 416].entries()) {
+      const color = i < stage ? 0x91ffce : 0xdf94ff;
+      g.fillStyle(color, 0.22).fillCircle(x, 246, 8);
+      for (let y = -4; y <= 4; y++) {
+        const w = 4 - Math.abs(y);
+        g.fillStyle(color).fillRect(x - w, 246 + y, 2 * w + 1, 1);
+      }
+      g.fillStyle(0x341f42).fillRect(x, 244, 1, 5);
+      if (i < stage) g.fillRect(x - 2, 246, 5, 1);
+    }
+    for (let i = 0; i < 16; i++) {
+      const age = (tick + i * 7) % 47;
+      g.fillStyle(light, 1 - age / 50).fillRect(356 + (i * 17) % 57, 252 - age, 2, 2);
+    }
+    if (stage === 2) {
+      g.fillStyle(0xffea9b, 0.08).fillCircle(384, 235, 50);
+      for (let i = 0; i < 18; i++) {
+        const x = (i % 2 ? 310 : 439) + (i * 11) % 21;
+        const y = 205 + (i * 23) % 80;
+        g.fillStyle(0x367643).fillRect(x, y, 1, 4);
+        g.fillStyle(i % 3 ? 0xfff1c0 : 0xff9b75).fillRect(x - 1, y, 3, 2);
+      }
+    }
+  }
+
   async ritual() {
     const D = this.D, st = this.st;
     if (st.complete) { await say(D.name, null, `${D.landmarkName[0].toUpperCase() + D.landmarkName.slice(1)} stands clean and quiet now.`); return; }
@@ -222,6 +267,7 @@ export default class Town extends Phaser.Scene {
     if (!st.r1) {
       if (!(await this.quiz(`${D.ritual}: First Rune`, null, 'The first rune blazes and demands an answer.', RUNE1[D.topic]))) return this.repelled();
       st.r1 = true; save(); this.objectives();
+      this.drawRitual();
     }
     if (!st.r2) {
       if (!(await this.quiz(`${D.ritual}: Second Rune`, null, 'The second rune pulses. Answer to shatter it.'))) return this.repelled();
@@ -241,7 +287,7 @@ export default class Town extends Phaser.Scene {
     this.cameras.main.flash(600, 220, 200, 255);
     this.landmark.setTexture(`${this.id}-lm-clean`);
     this.crystals.forEach((c, i) => this.tweens.add({ targets: c, y: c.y - 30, alpha: 0, angle: 90, duration: 700, delay: i * 80, onComplete: () => c.destroy() }));
-    this.st.complete = true; S.gold += 30; S.elixirs += 1; save(); renderHud(); this.objectives();
+    this.st.complete = true; this.drawRitual(); S.gold += 30; S.elixirs += 1; save(); renderHud(); this.objectives();
     await say(D.name, null, D.cleanse);
     const allDone = TOWN_IDS.every((t) => S.town[t]?.complete);
     const opened = ROADS.filter((rd) => rd.includes(this.id)).map((rd) => rd[0] === this.id ? rd[1] : rd[0])
