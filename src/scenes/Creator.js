@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { buildCharSheet, SKIN_TONES, HAIR_COLORS, EYE_COLORS, HAIR_STYLES, FRAMES } from '../art.js';
+import { portrait, buildCharSheet, SKIN_TONES, HAIR_COLORS, EYE_COLORS, HAIR_STYLES, FRAMES } from '../art.js';
 import { el, sfx } from '../ui.js';
 import { ANCESTRIES, CLASSES, STATS, STAT_INFO, PRONOUNS, roll4d6, mod, finalStats, derived, startHero } from '../state.js';
 
@@ -38,7 +38,7 @@ export default class Creator extends Phaser.Scene {
     const row = [0, 0, 0, 0, 1, 1, 0, 0, 2, 2, 0, 0, 3, 3, 0, 0][this.dirN];
     const f = [1, 0, 2, 0][this.frameN];
     ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.drawImage(this.sheet, f * 16, row * 24, 16, 24, 0, 0, cv.width, cv.height);
+    ctx.drawImage(this.sheet, f * 32, row * 48, 32, 48, 0, 0, cv.width, cv.height);
   }
 
   render() {
@@ -87,6 +87,9 @@ export default class Creator extends Phaser.Scene {
           </div>
         </div>
       </div>`;
+    const face = portrait(h, 80);
+    face.style.cssText = 'image-rendering:pixelated;border:2px solid #e6c580';
+    this.dom.querySelector('.preview-box').prepend(face);
     this.wire();
     this.drawPreview();
   }

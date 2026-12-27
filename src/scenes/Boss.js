@@ -56,7 +56,7 @@ export default class Boss extends Phaser.Scene {
       } });
     } else this.magicTimer = null;
     addCharTexture(this, 'hero', S.hero);
-    this.hero = this.add.sprite(170, 252, 'hero', 6).setScale(4).setOrigin(0.5, 1);
+    this.hero = this.add.sprite(170, 252, 'hero', 6).setScale(2).setOrigin(0.5, 1);
 
     showHud();
     ui.objectives = [{ text: 'Defeat the Hollow King and reclaim the Cyber Crown', done: false }];

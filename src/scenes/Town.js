@@ -85,8 +85,8 @@ export default class Town extends Phaser.Scene {
 
     // player
     addCharTexture(this, 'hero', S.hero);
-    this.player = this.physics.add.sprite(40, 244, 'hero', 6).setOrigin(0.5, 1);
-    this.player.body.setSize(10, 6).setOffset(3, 18);
+    this.player = this.physics.add.sprite(40, 244, 'hero', 6).setScale(0.5).setOrigin(0.5, 1);
+    this.player.body.setSize(20, 12).setOffset(6, 36);
     this.player.setCollideWorldBounds(true);
     this.physics.add.collider(this.player, this.solid);
     this.dir = 'right';
@@ -165,11 +165,18 @@ export default class Town extends Phaser.Scene {
   npc(role, o, x, y) {
     const key = `npc-${this.id}-${role}`;
     addCharTexture(this, key, o);
-    this.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setDepth(y);
+    const actor = this.add.sprite(x, y, key, 0).setScale(0.5).setOrigin(0.5, 1).setDepth(y);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let tick = Math.floor(x / 8);
+      this.time.addEvent({ delay: 140, loop: true, callback: () => {
+        tick++;
+        actor.setFrame(tick % 31 === 0 ? 13 : tick % 16 < 8 ? 0 : 12);
+      } });
+    }
     this.solid.add(this.add.zone(x, y - 3, 10, 6));
   }
 
-  face(o) { return portrait(o, 64); }
+  face(o) { return portrait(o, 96); }
 
   // Fill in {name} and pronoun tokens
   fmt(t) { const p = pr(); return t.replace(/\{name\}/g, S.hero.name).replace(/\{sub\}/g, p.sub).replace(/\{obj\}/g, p.obj).replace(/\{pos\}/g, p.pos); }

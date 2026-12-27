@@ -54,7 +54,7 @@ export default class Overworld extends Phaser.Scene {
     });
 
     const at = TOWNS[S.mapAt || 'thornhollow'];
-    this.hero = this.add.sprite(at.x - 14, at.y + 2, 'hero', 0).setScale(1.5);
+    this.hero = this.add.sprite(at.x - 14, at.y + 2, 'hero', 0).setScale(0.75);
     this.add.text(320, 16, 'The Realm of Eldmoor', { fontFamily: '"Jacquard 12"', fontSize: '26px', color: '#3a2416', resolution: 4 }).setOrigin(0.5, 0);
 
     this.list();

@@ -250,6 +250,7 @@ export function trial(opts) {
     }
 
     async function outcome(ok) {
+      opts.face?.setExpression?.(ok ? 1 : 2);
       m.box.innerHTML = head();
       if (opts.face) m.box.querySelector('.trial-face').appendChild(opts.face);
       const res = el('div', 'result ' + (ok ? 'good' : 'bad'));
