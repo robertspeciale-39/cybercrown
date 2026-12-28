@@ -1,3 +1,4 @@
+import { score, unlock } from '../audio.js';
 import { burst } from '../actions.js';
 import Phaser from 'phaser';
 import { bossCanvas, phaseLights, addCharTexture } from '../art.js';
@@ -50,6 +51,8 @@ export default class Boss extends Phaser.Scene {
     this.bar = el('div', 'bossbar');
     document.getElementById('ui').appendChild(this.bar);
     this.events.once('shutdown', () => this.bar.remove());
+    this.playingBattle=false;
+    unlock('gate');
     this.drawBar();
     this.usedTome = [];
     if (quiet() || S.settings.intro===false || S.bossHp<BOSS_MAX) {
@@ -58,6 +61,7 @@ export default class Boss extends Phaser.Scene {
   }
 
   approach() {
+    score('gate');sfx('thunder');
     if (!this.textures.exists('causeway')) this.textures.addCanvas('causeway',skyline(true));
     const gate = this.add.image(320,180,'causeway').setDepth(100);
     const root = document.getElementById('ui'), layer = el('div','citadel-entry restoration');
@@ -122,6 +126,7 @@ export default class Boss extends Phaser.Scene {
   }
 
   drawBar() {
+    if(this.playingBattle&&S.bossHp>0)score(['','seal','tome','wrath'][this.phase()]);
     this.drawMagic();
     this.room.setTexture('hall'+this.phase());
     this.bar.dataset.phase = String(this.phase());
@@ -141,6 +146,8 @@ export default class Boss extends Phaser.Scene {
   }
 
   async fight() {
+    this.playingBattle=true;
+    this.drawBar();
     const king = 'The Hollow King';
     if (this.phase() === 2) await say(king,null,'The Tome lies open, Warden. What have you learned since we last met?');
     else if (this.phase() === 3) await say(king,null,'Even now you return? Then face my final wrath!');
@@ -174,7 +181,8 @@ export default class Boss extends Phaser.Scene {
 
   heroHit(dmg) {
     return new Promise((res) => {
-      sfx('hit');
+      sfx(S.hero.cls);
+      this.time.delayedCall(180,()=>sfx('hit'));
       if(!quiet()) burst(this,this.hero,S.hero.cls);
       this.tweens.add({
         targets: this.hero, x: quiet()?this.hero.x:360, duration: 180, yoyo: true, ease: 'Quad.in',
@@ -216,7 +224,8 @@ export default class Boss extends Phaser.Scene {
   async victory() {
     this.magicTimer?.remove();
     this.magic.clear();
-    sfx('win');
+    score(null);
+    this.time.delayedCall(720,()=>score('fall'));
     if(!quiet()) this.time.delayedCall(1250,()=>burst(this,this.hero,'victory'));
     this.bar.hidden=true;
     this.room.setTexture('hall4');
@@ -229,6 +238,7 @@ export default class Boss extends Phaser.Scene {
     else this.tweens.add({ targets: crown, alpha: 1, y: 200, duration: 1400, delay: 600 });
     await new Promise((r) => this.time.delayedCall(2000, r));
     await say('The Hollow King', null, 'Impossible... The Crown... was... mine...');
+    score('victory');
     await say('Narrator', null, `The Hollow King crumbles to ash. ${S.hero.name} lifts the Cyber Crown, and its green light washes across the realm. Locks hold. Secrets stay secret. Messages arrive true. Eldmoor is saved!`);
     S.victory = true; save();
     showCertificate();

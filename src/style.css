@@ -309,3 +309,33 @@ input.err { border-color: var(--red) !important; animation: shake .3s; }
 .match-detail:empty{display:none}
 .trial .result{overflow-wrap:anywhere}
 @media(max-width:480px){.hud-name{max-width:114px;overflow-wrap:anywhere}.trial .rollrow{flex-wrap:wrap}.trial .choice{padding:.5em}}
+
+.title-menu .sound-row{display:flex;gap:10px;width:100%}
+.title-menu .sound-row .btn{background:#281f3c;color:#f2d89f;border:1px solid #ad8555;font-size:clamp(13px,2vh,22px);box-shadow:none}
+.title-menu .menu-btns{gap:1.15vh}
+.title-menu .btn{padding:.38em}
+.jukebox,.audio-panel{background:linear-gradient(135deg,#302240,#161529);border:3px solid #dfae69;color:#fff1cc;outline-color:#845934;max-width:680px}
+.jukebox h2,.audio-panel h2{font: bold clamp(23px,4vh,36px) Georgia;color:#ffde92;margin:.15em 0}
+.jukebox header{position:sticky;top:-1.21em;z-index:1;background:#211a34;padding:10px;border-bottom:2px solid #c68f4b;text-align:center}
+.jukebox header small{letter-spacing:.14em;color:#c7ad92}
+.jukebox .note,.audio-panel .note{color:#e2d5c1}
+.jukebox .row,.audio-panel .row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.jukebox button,.audio-panel button{padding:.53em .67em;background:#392c50;color:#ffecbd;border:1px solid #ab8858;font:600 16px Georgia;cursor:pointer}
+.songs,.presets{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:.7em 0}
+.songs button{text-align:left;display:flex;align-items:center;gap:.7em;min-height:48px}
+.songs button small{color:#edc881;font:14px monospace}
+.jukebox button[aria-pressed=true],.audio-panel button[aria-pressed=true]{background:#185b54;border-color:#80dfbd;color:#fff5ca}
+.jukebox button:hover:enabled,.audio-panel button:hover:enabled{filter:brightness(1.28)}
+.jukebox button:disabled{opacity:.56;cursor:default}
+.now-playing{color:#97f3cd;font:600 17px system-ui;margin:8px}
+.panel.audio-panel input{accent-color:#77e2bb}
+.panel.audio-panel input[type=checkbox]{width:auto;display:inline}
+.panel.audio-panel input[type=range]{padding:0;margin:.2em 0;cursor:pointer}
+.audio-panel output{float:right;color:#ffe09b}
+@media(max-width:560px){.songs{grid-template-columns:1fr}.jukebox,.audio-panel{padding:15px}.jukebox header{top:-15px}.jukebox button,.audio-panel button{font-size:14px}}
+
+.jukebox.performing .now-playing:after,.jukebox.performing .now-playing:before{content:"";display:inline-block;margin:0 12px;width:13px;height:15px;background:linear-gradient(#deac60,#ffd999);clip-path:polygon(0 40%,20% 40%,20% 100%,40% 100%,40% 0,60% 0,60% 100%,80% 100%,80% 28%,100% 28%,100% 100%,0 100%);animation:bardBeat .85s ease-in-out infinite alternate;transform-origin:bottom}
+@keyframes bardBeat{to{transform:scaleY(.4)}}
+@media(prefers-reduced-motion:reduce){.jukebox.performing .now-playing:after,.jukebox.performing .now-playing:before{animation:none}}
+.title-menu{top:50%}
+@media(max-height:570px){.title-menu .menu-btns{padding:9px}.title-menu .btn{padding:.23em}.title-menu .tagline{margin:.2em 0 .6em}}

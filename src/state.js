@@ -108,3 +108,7 @@ export function record(q, firstTry) {
   if (!firstTry && !S.tome.includes(q.id)) S.tome.push(q.id);
   save();
 }
+
+export function savedQuest(){
+  try {return JSON.parse(localStorage.getItem(KEY));}catch{return null;}
+}

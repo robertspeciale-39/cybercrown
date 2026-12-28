@@ -1,3 +1,4 @@
+import { score, mixer, jukebox } from '../audio.js';
 import Phaser from 'phaser';
 import { canvas, rng, OUT } from '../art.js';
 import { skyline, wordmark } from '../citadel.js';
@@ -11,6 +12,7 @@ export default class Title extends Phaser.Scene {
   constructor() { super('Title'); }
 
   create() {
+    score('title');
     if (!this.textures.exists('night')) this.textures.addCanvas('night', nightBackdrop());
     this.add.image(320, 180, 'night');
     const r = rng(9);
@@ -39,7 +41,8 @@ export default class Title extends Phaser.Scene {
         ${hasSave() ? '<button class="btn big" data-a="continue">Continue Quest</button>' : ''}
         <button class="btn big" data-a="new">New Quest</button>
         <button class="btn" data-a="how">How to Play</button>
-        <button class="btn" data-a="credits">Credits</button>
+        <button class="btn" data-a="songs">♫ The Bard’s Jukebox</button>
+        <div class="sound-row"><button class="btn" data-a="mix">Audio</button><button class="btn" data-a="credits">Credits</button></div>
       </div>`;
     this.dom.querySelector('h1').append(wordmark());
     ui.appendChild(this.dom);
@@ -48,6 +51,8 @@ export default class Title extends Phaser.Scene {
   }
 
   action(a) {
+    if(a==='mix')return mixer(modal);
+    if(a==='songs')return jukebox(modal);
     if (a === 'continue') {
       load();
       document.body.classList.toggle('big', !!S.settings?.big);
@@ -79,7 +84,7 @@ export default class Title extends Phaser.Scene {
         <p>Questions and course content: Cybersecurity 1, West Career &amp; Technical Academy.</p>
         <p>Engine: Phaser 3 (MIT License).</p>
         <p>Fonts: Pixelify Sans and Jacquard 12 (SIL Open Font License).</p>
-        <p>All pixel art, characters and sounds are generated in code for this game.</p>
+        <p>Original score for Eldmoor. Instrument samples from FluidR3 GM by Frank Wen, rendered by <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">gleitz / MIDI.js Soundfonts</a> (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>). Samples sequenced and pitch shifted in game.</p>
         <button class="btn" data-x>Close</button>`);
       m.box.querySelector('[data-x]').onclick = m.close;
     }

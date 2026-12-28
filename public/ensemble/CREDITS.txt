@@ -1,0 +1,27 @@
+The Sounds of Eldmoor — CyberCrown
+Original score in src/score.js. The game performs the arrangements using Web Audio.
+The percussion, instruments and choir below are individual MP3 notes from FluidR3 GM by Frank Wen, rendered for MIDI.js Soundfonts by gleitz and contributors.
+Source https://github.com/gleitz/midi-js-soundfonts/tree/gh-pages/FluidR3_GM
+License https://creativecommons.org/licenses/by/3.0/
+These notes were renamed and are pitch shifted, enveloped, panned and mixed in the browser.
+No endorsement is implied.
+
+Local filename → upstream path under FluidR3_GM
+horn.mp3 → french_horn-mp3/C4.mp3
+strings.mp3 → string_ensemble_1-mp3/C4.mp3
+low.mp3 → cello-mp3/C3.mp3
+flute.mp3 → flute-mp3/C5.mp3
+harp.mp3 → orchestral_harp-mp3/C4.mp3
+drum.mp3 → timpani-mp3/C2.mp3
+brass.mp3 → trumpet-mp3/C4.mp3
+bass.mp3 → contrabass-mp3/C2.mp3
+oboe.mp3 → oboe-mp3/C4.mp3
+choir.mp3 → choir_aahs-mp3/C4.mp3
+bell.mp3 → celesta-mp3/C5.mp3
+reed.mp3 → accordion-mp3/C4.mp3
+lute.mp3 → acoustic_guitar_nylon-mp3/C4.mp3
+pizz.mp3 → pizzicato_strings-mp3/C4.mp3
+tuba.mp3 → trombone-mp3/C3.mp3
+winds.mp3 → clarinet-mp3/C4.mp3
+chime.mp3 → tubular_bells-mp3/C4.mp3
+bow.mp3 → violin-mp3/C5.mp3

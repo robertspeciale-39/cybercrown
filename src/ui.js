@@ -1,3 +1,5 @@
+import { mixer, muted, toggleMute, sfx } from './audio.js';
+export { sfx, soundContext } from './audio.js';
 import { badge } from './actions.js';
 // DOM overlay UI: HUD, dialogue, question cards, dice, sound.
 import { S, save, roll, mod, finalStats, derived } from './state.js';
@@ -10,18 +12,6 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 export const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-
-// ---------- Sound (tiny WebAudio blips, no files) ----------
-let actx = null;
-
-// One audio context for the game. Browsers may require a user gesture to resume it.
-export function soundContext() {
-  try {
-    actx ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === 'suspended') actx.resume().catch(() => {});
-    return actx;
-  } catch { return null; }
-}
 
 function worldSettings() {
   const m = modal(`<h2>World settings</h2>
@@ -38,8 +28,7 @@ function worldSettings() {
     <p><label><input type="checkbox" name="still"> Reduce village motion</label></p>
     <p><label><input type="checkbox" name="map"> Show town minimap</label></p>
     <p><label><input type="checkbox" name="intro"> Show first-visit introductions</label></p>
-    <label>Ambient volume <output></output><input type="range" name="ambient" min="0" max="100" step="5"></label>
-    <p class="note">Zero silences the surroundings. The speaker button mutes all game audio.</p>
+    <button class="btn ghost" data-audio>Music and sound</button>
     <button class="btn" data-close>Done</button>`, 'world-settings');
   const settings = S.settings;
   const changed = () => { save(); window.dispatchEvent(new Event('crown-settings')); };
@@ -53,38 +42,9 @@ function worldSettings() {
     input.checked = input.name === 'still' ? !!settings.still : settings[input.name] !== false;
     input.onchange = () => { settings[input.name] = input.checked; changed(); };
   }
-  const vol = m.box.querySelector('[type=range]');
-  const label = m.box.querySelector('output');
-  vol.value = settings.ambient ?? 25;
-  label.value = vol.value + '%';
-  vol.oninput = () => {
-    settings.ambient = Number(vol.value);
-    label.value = vol.value + '%';
-    if (settings.ambient && !settings.mute) soundContext();
-    changed();
-  };
+  m.box.querySelector('[data-audio]').onclick=()=>mixer(modal,renderHud);
   m.box.querySelector('[data-close]').onclick = () => m.close();
   quality.focus();
-}
-
-export function sfx(kind) {
-  if (S?.settings?.mute) return;
-  try {
-    if (!soundContext()) return;
-    const notes = {
-      blip: [[660, 0.04]], coin: [[988, 0.06], [1319, 0.1]], good: [[523, 0.08], [659, 0.08], [784, 0.14]],
-      bad: [[220, 0.12], [165, 0.2]], dice: [[400, 0.02], [520, 0.02], [460, 0.02], [600, 0.02]], hit: [[180, 0.06], [90, 0.1]],
-      fanfare: [[392,.11],[523,.11],[659,.13],[784,.22],[659,.11],[1047,.44]],
-      win: [[523, 0.1], [659, 0.1], [784, 0.1], [1047, 0.3]], heal: [[440, 0.08], [554, 0.08], [880, 0.12]],
-    }[kind] || [[440, 0.05]];
-    let t = actx.currentTime;
-    notes.forEach(([f, d]) => {
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = kind === 'bad' || kind === 'hit' ? 'sawtooth' : 'square';
-      o.frequency.value = f; g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d); t += d;
-    });
-  } catch (e) { /* audio not available */ }
 }
 
 // ---------- Generic modal ----------
@@ -128,7 +88,7 @@ export function renderHud() {
       <button class="hbtn" data-a="pack" title="Open inventory">Satchel</button>
       <button class="hbtn" data-a="journal" title="Journal">📜 Journal</button>
       <button class="hbtn" data-a="sheet" title="Character sheet">🛡 Sheet</button>
-      <button class="hbtn" data-a="mute" title="Sound on/off" aria-label="Toggle sound">${S.settings.mute ? '🔇' : '🔊'}</button>
+      <button class="hbtn" data-a="mute" title="Sound on/off" aria-label="Toggle sound">${muted() ? '🔇' : '🔊'}</button>
       <button class="hbtn" data-a="world" aria-label="World settings" title="World settings">⚙</button>
       <button class="hbtn" data-a="big" title="Text size" aria-label="Toggle large text">A+</button>
     </div>`;
@@ -138,9 +98,10 @@ export function renderHud() {
 export function drinkElixir() {
   if (!S.elixirs || S.hp >= S.maxHp) return;
   const amt = Math.min(S.maxHp-S.hp,S.hero.cls === 'mender' ? 16 : 8);
-  S.elixirs--; S.hp = Math.min(S.maxHp, S.hp + amt); save(); sfx('heal'); window.dispatchEvent(new Event('warden-heal')); toast(`You drink an elixir. +${amt} HP`); renderHud();
+  S.elixirs--; S.hp = Math.min(S.maxHp, S.hp + amt); save(); sfx('potion');sfx('heal'); window.dispatchEvent(new Event('warden-heal')); toast(`You drink an elixir. +${amt} HP`); renderHud();
 }
 function satchel() {
+  sfx('pack');
   const amount=S.hero.cls==='mender'?16:8;
   const items=[
     ['elixir','Healing elixirs',S.elixirs,'Restore up to '+amount+' HP each.'],
@@ -165,16 +126,13 @@ function hudAction(a) {
   if (a === 'pack') satchel();
   if (a === 'elixir') drinkElixir();
   if (a === 'world') worldSettings();
-  if (a === 'mute') {
-    S.settings.mute = !S.settings.mute;
-    if (!S.settings.mute) soundContext();
-    save(); renderHud(); window.dispatchEvent(new Event('crown-settings'));
-  }
+  if(a==='mute'){toggleMute();renderHud();}
   if (a === 'big') { S.settings.big = !S.settings.big; document.body.classList.toggle('big', S.settings.big); save(); }
   if (a === 'journal') journal();
   if (a === 'sheet') sheet();
 }
 function journal() {
+  sfx('page');
   const objs = ui.objectives.map((o) => `<li class="${o.done ? 'done' : ''}">${o.done ? '✔' : '◆'} ${esc(o.text)}</li>`).join('') || '<li>Travel the realm and lift the Blight.</li>';
   const tome = S.tome.length ? `<p>${S.tome.length} trial(s) are bound in your Cursed Tome. They will return in the final battle, so review them!</p>` : '<p>Your Cursed Tome is empty. Well done.</p>';
   const m = modal(`<h2>Warden's Journal</h2><h3>Quests</h3><ul class="objectives">${objs}</ul><h3>Cursed Tome</h3>${tome}<button class="btn" data-x>Close</button>`);
@@ -291,7 +249,7 @@ export function trial(opts) {
         x.onchange = sync;
         sync();
       });
-      b.querySelectorAll('[data-b]').forEach((x) => x.onclick = () => { const i = +x.dataset.b; bits[i] = bits[i] ? 0 : 1; sfx('blip'); render(); m.box.querySelector(`[data-b="${i}"]`)?.focus(); });
+      b.querySelectorAll('[data-b]').forEach((x) => x.onclick = () => { const i = +x.dataset.b; bits[i] = bits[i] ? 0 : 1; sfx('rune'); render(); m.box.querySelector(`[data-b="${i}"]`)?.focus(); });
       const seal = b.querySelector('[data-seal]');
       if (seal) seal.onclick = () => check();
       const inp = b.querySelector('input');
@@ -299,7 +257,7 @@ export function trial(opts) {
       const ins = b.querySelector('[data-insight]');
       if (ins) ins.onclick = () => {
         const wrong = q.choices.map((_, i) => i).filter((i) => i !== q.answer && !removed.includes(i));
-        if (wrong.length > 1) { removed.push(wrong[Math.floor(Math.random() * wrong.length)]); S.insight--; save(); renderHud(); sfx('blip'); render(); }
+        if (wrong.length > 1) { removed.push(wrong[Math.floor(Math.random() * wrong.length)]); S.insight--; save(); renderHud(); sfx('rune'); render(); }
       };
       b.onkeydown = (e) => {
         if (q.type === 'mc' && /^[1-9]$/.test(e.key)) { const btn = b.querySelectorAll('.choice')[+e.key - 1]; if (btn && !btn.disabled) btn.click(); }
@@ -358,6 +316,7 @@ export function trial(opts) {
         res.innerHTML = `<div class="verdict">✔ Correct!</div><div class="rollrow"><span>Fate's roll:</span></div>`;
         const r = await rollD20(res.querySelector('.rollrow'));
         crit = r === 20;
+        if(crit)sfx('critical');
         if (!opts.bossMode) {
           gold = 8 + Math.ceil(r / 2); if (crit) gold *= 2;
           if (S.hero.cls === 'shadowblade') gold = Math.round(gold * 1.5);

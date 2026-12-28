@@ -1,3 +1,4 @@
+import { score } from '../audio.js';
 import { burst } from '../actions.js';
 import { landscape, still, stroll } from '../landscape.js';
 import { equipTown, introduce } from '../world.js';
@@ -106,6 +107,8 @@ export default class Town extends Phaser.Scene {
 
     showHud();
     this.objectives();
+    score(this.id+(this.st.complete?'-free':''));
+    this.lastStep=null;
     equipTown(this);
     const heal=()=>{if(!still())burst(this,this.player,'heal');};
     window.addEventListener('warden-heal',heal);
@@ -332,7 +335,7 @@ export default class Town extends Phaser.Scene {
     await say(g.name, this.face(g.o), g.ask);
     const ok = await this.quiz('The Guild\'s Test', g.o, `${g.name} asks:`);
     if (ok) {
-      this.st.guild = true; save(); this.objectives();
+      sfx('quest');this.st.guild = true; save(); this.objectives();
       await say(g.name, this.face(g.o), `Well answered. ${D.elder.name} is waiting by ${D.landmarkName}. Go.`);
     } else await say(g.name, this.face(g.o), 'Not quite. Read that explanation carefully, then come back and I\'ll test you again. A Warden doesn\'t leave a question unanswered.');
   }
@@ -429,7 +432,7 @@ export default class Town extends Phaser.Scene {
         this.fraction = null;
         ui.busy--;
         if (!aborted) {
-          if (last !== 2) this.paintVillage();
+          if (last !== 2) {this.paintVillage();score(this.id+'-free');}
           else this.animateVillage(this.time.now / 1000);
           this.player.setVisible(true);
           camera.setZoom(zoom).centerOn(this.player.x, this.player.y);
@@ -443,6 +446,8 @@ export default class Town extends Phaser.Scene {
         this.fraction = Phaser.Math.Clamp((t - 1) / 5, 0, 1);
         const stage = this.fraction < 0.34 ? 0 : this.fraction < 0.88 ? 1 : 2;
         if (stage !== last) {
+          if(stage===0)score(this.id);
+          if(stage===2)score(this.id+'-free');
           last = stage;
           this.paintVillage(stage);
           caption.textContent = lines[stage];
@@ -509,7 +514,7 @@ export default class Town extends Phaser.Scene {
     if (go !== 0) return;
     if (!st.r1) {
       if (!(await this.quiz(`${D.ritual}: First Rune`, null, 'The first rune blazes and demands an answer.', RUNE1[D.topic]))) return this.repelled();
-      st.r1 = true; save(); this.objectives();
+      sfx('rune');st.r1 = true; save(); this.objectives();
       this.drawRitual();
     }
     if (!st.r2) {
@@ -537,6 +542,7 @@ export default class Town extends Phaser.Scene {
     if (!this.route) this.drawRitual();
     else if (still()) this.paintVillage();
     else if (!(await this.playRestoration())) return;
+    score(this.id+'-free');
     await say(D.name, null, D.cleanse);
     const allDone = TOWN_IDS.every((t) => S.town[t]?.complete);
     const opened = ROADS.filter((rd) => rd.includes(this.id)).map((rd) => rd[0] === this.id ? rd[1] : rd[0])
@@ -576,7 +582,7 @@ export default class Town extends Phaser.Scene {
     const go = await say('Notice Board', null, 'A parchment reads: "REWARD! Gold and an elixir to anyone who can answer the riddle below." Try the riddle?', ['Try the riddle', 'Walk away']);
     if (go !== 0) return;
     const ok = await this.quiz('The Notice Board Riddle', null, 'The riddle is scrawled in shaky ink:');
-    if (ok) { this.st.board = true; S.gold += 20; S.elixirs++; toast('Side quest complete: +20 gold and an elixir!'); }
+    if (ok) { sfx('secret');this.st.board = true; S.gold += 20; S.elixirs++; toast('Side quest complete: +20 gold and an elixir!'); }
     else toast('The ink shifts into a new riddle. Come back and try again.');
     save(); renderHud(); this.objectives();
   }
@@ -612,6 +618,12 @@ export default class Town extends Phaser.Scene {
       this.stuck = moved < 0.3 ? (this.stuck || 0) + 1 : 0;
       if (this.stuck > 12) this.target = null;
     } else { p.anims.stop(); p.setFrame(['down', 'left', 'right', 'up'].indexOf(this.dir) * 3); }
+    if(!this.lastStep)this.lastStep=[p.x,p.y];
+    if(Math.hypot(p.x-this.lastStep[0],p.y-this.lastStep[1])>=19){
+      const bridge=this.id==='mirefen'||this.id==='stormwatch'||
+        (this.id==='lumenspire'&&[294,474].some(x=>Math.abs(p.x-x)<22));
+      sfx(bridge?'bridge':'step');this.lastStep=[p.x,p.y];
+    }
     this.lx = p.x; this.ly = p.y;
     p.setDepth(p.y);
     if (this.route) {

@@ -4,6 +4,18 @@ Updated December 27, 2026 · [Game repository](https://github.com/robertspeciale
 
 Checked items are implemented in the section named below. Only the **On main** section describes the classroom build. At each release, move shipped work there, link its commit and date, and leave unfinished pieces open. Keep new suggestions under **Backlog** until selected.
 
+## In review · Phase 7 · The Sounds of Eldmoor
+
+- [x] 7A · Choose Option B, cinematic medieval orchestral music. Write an original game score using bundled instrument samples.
+- [x] 7B · Title, creator, overworld and Blight themes.
+- [x] 7C · Eight villages with paired minor and major arrangements that crossfade on restoration.
+- [x] 7D · Citadel approach, three battle movements, defeat, Crown reprise and certificate epilogue.
+- [x] 7E · Add class cues, interface, movement, inventory, purchases, quiz, ritual and side quest sounds. Reserve chest and hidden passage triggers for the actual encounters.
+- [x] 7F · Four volume controls, Classroom default, Adventure, Focus and Silent presets, optional footsteps, dialogue and quiz ducking, tab suspension and separate local preferences.
+- [x] 7G · Add the Bard’s Jukebox. Four opening pieces are available immediately. Discover the rest through play. Keep discoveries on this browser when starting another quest.
+- [x] Verify 27 cues, four presets, earlier save recognition, village restoration and boss phase changes in a browser.
+- [ ] Listen and approve release to main.
+
 ## On main
 
 ### Phase 6 · Wardens · December 27, 2026 · [5f32454](https://github.com/robertspeciale-39/cybercrown/commit/5f324545efdec01a7abfe398a1983ea715a434b7)
@@ -91,4 +103,11 @@ Classroom-device checks waived December 27, 2026 by instructor decision.
 
 ## Backlog · Suggestions awaiting selection
 
-No additional proposals are pending selection. Open verification items remain under their release headings.
+- [ ] Phase 8 · Equipment, loot, chests, blacksmiths and rarity tiers.
+- [ ] Phase 9 · Cybersecurity-themed village guardians and mini-bosses.
+- [ ] Phase 10 · Teacher dashboard, student progress, recovery, assignments and CSV reports.
+- [ ] Phase 11 · Custom question banks and difficulty settings.
+- [ ] Phase 12 · Hidden passages, discovery sounds and additional side quests.
+- [ ] Phase 13 · Achievements and collectibles.
+- [ ] Phase 14 · Additional kingdoms and regions.
+- [ ] Phase 15 · Multiplayer classroom adventures.

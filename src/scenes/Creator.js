@@ -1,3 +1,4 @@
+import { score } from '../audio.js';
 import { badge, skills, paintAction } from '../actions.js';
 import Phaser from 'phaser';
 import { portrait, buildCharSheet, SKIN_TONES, HAIR_COLORS, EYE_COLORS, HAIR_STYLES, FRAMES } from '../art.js';
@@ -20,6 +21,7 @@ export default class Creator extends Phaser.Scene {
   constructor() { super('Creator'); }
 
   create() {
+    score('creator');
     this.add.image(320, 180, 'night').setAlpha(0.5);
     this.idle = 0;
     this.h = randomHero();
@@ -110,6 +112,7 @@ export default class Creator extends Phaser.Scene {
   wire() {
     const d = this.dom;
     d.querySelector('[data-skill]').onclick=()=>{
+      sfx(this.h.cls);
       const cv=d.querySelector('#preview'),g=cv.getContext('2d'),start=performance.now();
       const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
       this.performing=()=>{

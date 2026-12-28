@@ -1,3 +1,4 @@
+import { score } from './audio.js';
 import { S } from './state.js';
 import { TOPICS, QUESTIONS } from './questions.js';
 import { portrait } from './art.js';
@@ -6,6 +7,7 @@ import { showHud } from './ui.js';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function showCertificate() {
+  score('certificate');
   showHud(false);
   document.querySelectorAll('.dest, .interact, .bossbar').forEach((e) => e.remove());
   const res = Object.entries(S.results);

@@ -1,3 +1,4 @@
+import { score, sfx } from '../audio.js';
 import Phaser from 'phaser';
 import { atlas, miniature } from '../atlas.js';
 import { addCharTexture } from '../art.js';
@@ -33,6 +34,7 @@ export default class Overworld extends Phaser.Scene {
   constructor() { super('Overworld'); }
 
   create() {
+    score('map');
     this.moving = false;
     if (this.textures.exists('map')) this.textures.remove('map');
     this.textures.addCanvas('map', atlas(TOWNS, ROADS, isOpen, done));
@@ -77,8 +79,10 @@ export default class Overworld extends Phaser.Scene {
   async intro() {
     S.introSeen = true; save();
     await say('The Guild Chronicler', null, `Long ago, the Cyber Crown kept every ward in Eldmoor strong: locks held, secrets stayed secret, and messages arrived unchanged.`);
+    score('blight');
     await say('The Guild Chronicler', null, `Then the Hollow King stole it. Now his Blight creeps from town to town, twisting what people know into what they fear.`);
     await say('The Guild Chronicler', null, `${S.hero.name}, you are the newest Warden. Begin in Thornhollow, where the Blight first struck. Each town you cleanse opens the roads beyond it. Free all eight towns, and the way to the Hollow Citadel will open.`);
+    score('map');
   }
 
   list() {
@@ -110,6 +114,7 @@ export default class Overworld extends Phaser.Scene {
         this.hero.stop(); this.hero.setFrame(0); this.moving = false;
         S.mapAt = id; save();
         const go = await say(t.name, null, id === 'citadel' ? 'Black towers rise from the ash. Somewhere inside, the Hollow King waits with the Cyber Crown. Enter?' : `You arrive at the gates of ${t.name}. Enter the town?`, ['Enter', 'Stay on the map']);
+        if(go===0)sfx('door');
         if (go === 0) this.scene.start(id === 'citadel' ? 'Boss' : 'Town', { id });
       },
     });

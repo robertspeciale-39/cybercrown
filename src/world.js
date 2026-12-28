@@ -1,3 +1,4 @@
+import { ambienceBus, ambientVolume, muted } from './audio.js';
 import { S } from './state.js';
 import { el, soundContext, ui } from './ui.js';
 
@@ -30,7 +31,7 @@ function ambience(scene) {
     osc.start(start); osc.stop(start + length + 0.03);
   }
   function accent() {
-    if (document.hidden || ui.busy || S.settings.mute || !mix?.gain.value) return;
+    if (document.hidden || ui.busy || muted() || !mix?.gain.value) return;
     const f = notes[beat++ % notes.length];
     switch (kind) {
       case 'bird': tone(f, 0, .2, .045, 1.26); tone(f * 1.2, .26, .22, .03, .8); break;
@@ -43,13 +44,13 @@ function ambience(scene) {
     }
   }
   function sync() {
-    const volume = S.settings.mute || document.hidden ? 0 : (S.settings.ambient ?? 25) / 100;
+    const volume = muted() || document.hidden ? 0 : ambientVolume();
     if (!mix && volume) {
       ctx = soundContext();
       if (!ctx) return;
       mix = ctx.createGain();
       mix.gain.value = 0;
-      mix.connect(ctx.destination);
+      mix.connect(ambienceBus());
       const buffer = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
@@ -66,7 +67,7 @@ function ambience(scene) {
     }
     if (mix) mix.gain.setTargetAtTime(volume, ctx.currentTime, .045);
   }
-  const resume = () => { if (ctx?.state === 'suspended' && !S.settings.mute) ctx.resume().catch(() => {}); };
+  const resume = () => { if (ctx?.state === 'suspended' && !muted()) ctx.resume().catch(() => {}); };
   sync();
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('crown-settings', sync);
