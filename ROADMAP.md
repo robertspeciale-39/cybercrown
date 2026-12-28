@@ -4,7 +4,9 @@ Updated December 27, 2026 · [Game repository](https://github.com/robertspeciale
 
 Checked items are implemented in the section named below. Only the **On main** section describes the classroom build. At each release, move shipped work there, link its commit and date, and leave unfinished pieces open. Keep new suggestions under **Backlog** until selected.
 
-## In review · Phase 7 · The Sounds of Eldmoor
+## On main
+
+### Phase 7 · The Sounds of Eldmoor · December 27, 2026 · [1e1bb31](https://github.com/robertspeciale-39/cybercrown/commit/1e1bb312ef864ec487cd8e3b20205442dc5a15d2)
 
 - [x] 7A · Choose Option B, cinematic medieval orchestral music. Write an original game score using bundled instrument samples.
 - [x] 7B · Title, creator, overworld and Blight themes.
@@ -14,9 +16,7 @@ Checked items are implemented in the section named below. Only the **On main** s
 - [x] 7F · Four volume controls, Classroom default, Adventure, Focus and Silent presets, optional footsteps, dialogue and quiz ducking, tab suspension and separate local preferences.
 - [x] 7G · Add the Bard’s Jukebox. Four opening pieces are available immediately. Discover the rest through play. Keep discoveries on this browser when starting another quest.
 - [x] Verify 27 cues, four presets, earlier save recognition, village restoration and boss phase changes in a browser.
-- [ ] Listen and approve release to main.
-
-## On main
+- [x] Approved for release to main.
 
 ### Phase 6 · Wardens · December 27, 2026 · [5f32454](https://github.com/robertspeciale-39/cybercrown/commit/5f324545efdec01a7abfe398a1983ea715a434b7)
 
