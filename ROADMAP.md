@@ -6,6 +6,15 @@ Checked items are implemented in the section named below. Only the **On main** s
 
 ## On main
 
+### Phase 8 · The Warden’s Armory · December 27, 2026 · [55d223b](https://github.com/robertspeciale-39/cybercrown/commit/55d223b5c315b12e90b7f9fa1cb0a643703888f9)
+
+- [x] Six equipment slots, five class weapon lines, five sets, rarity tiers and visible gear.
+- [x] 32 one-time chests. Legendary chances are 0.25% wooden, 0.5% reinforced, 1% arcane and 3% royal.
+- [x] Eight smiths, buying, selling, salvaging duplicates and upgrades through +5.
+- [x] Eight mastery shrines. Restore each village and answer at least four of five questions correctly on the first attempt for its guaranteed artifact.
+- [x] Character-bound inventory, favorites, collection codex and seven equipment honors.
+- [x] Preview approved and released to main.
+
 ### Phase 7 · The Sounds of Eldmoor · December 27, 2026 · [1e1bb31](https://github.com/robertspeciale-39/cybercrown/commit/1e1bb312ef864ec487cd8e3b20205442dc5a15d2)
 
 - [x] 7A · Choose Option B, cinematic medieval orchestral music. Write an original game score using bundled instrument samples.
@@ -100,15 +109,6 @@ Classroom-device checks waived December 27, 2026 by instructor decision.
 - [x] Kingsgate locks, Ironvault gears and Deepdelve's Linux directory signs.
 - [x] Lumenspire binary practice stones and the festival at Mummer's Crossing.
 - [x] Skippable, replayable restoration sequences for these five villages.
-
-## Phase 8 · The Warden’s Armory · In review
-
-- [x] Six equipment slots, five class weapon lines, five sets, rarity tiers and visible gear.
-- [x] 32 one-time chests. Legendary chances are 0.25% wooden, 0.5% reinforced, 1% arcane and 3% royal.
-- [x] Eight smiths, buying, selling, salvaging duplicates and upgrades through +5.
-- [x] Eight mastery shrines. Restore each village and answer at least four of five questions correctly on the first attempt for its guaranteed artifact.
-- [x] Character-bound inventory, favorites, collection codex and seven equipment honors.
-- [ ] Approve preview and release to main.
 
 ## Backlog · Suggestions awaiting selection
 - [ ] Phase 9 · Cybersecurity-themed village guardians and mini-bosses.
