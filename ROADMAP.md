@@ -4,7 +4,9 @@ Updated December 27, 2026 · [Game repository](https://github.com/robertspeciale
 
 Checked items are implemented in the section named below. Only the **On main** section describes the classroom build. At each release, move shipped work there, link its commit and date, and leave unfinished pieces open. Keep new suggestions under **Backlog** until selected.
 
-## In review · Phase 4 village finishing work
+## On main
+
+### Phases 4F–4J · Village updates · December 27, 2026 · [1be6f3d](https://github.com/robertspeciale-39/cybercrown/commit/1be6f3ddfb459066aa5b6f0c87450554c7a18338)
 
 - [x] Add replayable restorations for Thornhollow, Mirefen and Stormwatch plus a victory fanfare on first completion.
 - [x] Add day, night and a three-minute cycle. Offer weather and reduced village motion controls.
@@ -12,9 +14,8 @@ Checked items are implemented in the section named below. Only the **On main** s
 - [x] Animate the Kingsgate drawbridge, Deepdelve lifts and Lumenspire cascades and hovering platforms as scenery. Existing traversal stays unchanged.
 - [x] Label the exit, enlarge the main quest marker, point toward the next objective on the minimap and announce quest transitions.
 - [x] Verify in Chromium that cleansing and replay combined grant 30 gold and one elixir per village, including all three new sequences.
-- [ ] Review visuals and approve release. Check walking routes on a classroom device.
-
-## On main
+- [x] Approved for release to main.
+- [ ] Check walking routes on a classroom device.
 
 ### Eldmoor · December 27, 2026 · [3597c71](https://github.com/robertspeciale-39/cybercrown/commit/3597c71a3425a91fd629715f6e1e4d9b6b5d9c65)
 
