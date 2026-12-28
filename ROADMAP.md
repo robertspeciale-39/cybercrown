@@ -6,6 +6,14 @@ Checked items are implemented in the section named below. Only the **On main** s
 
 ## On main
 
+### Phase 9 · Village guardians · December 28, 2026 · [d7099c1](https://github.com/robertspeciale-39/cybercrown/commit/d7099c1283c1d8a47355b7d61a7c8c6c21e1c6ec)
+
+- [x] Eight original pixel guardians at restored landmarks. Existing completed villages qualify immediately.
+- [x] Topic-specific opening trials, rotating attacks, equipment bonuses and separate resolve for duels.
+- [x] Award one guardian seal, 25 gold and one rare ore per first victory. Practice rematches leave student records and rewards untouched.
+- [x] Preserve village restoration replays, Lumenspire practice and the Hollow Citadel requirements.
+- [x] Preview approved and released to main.
+
 ### Phase 8 · The Warden’s Armory · December 27, 2026 · [55d223b](https://github.com/robertspeciale-39/cybercrown/commit/55d223b5c315b12e90b7f9fa1cb0a643703888f9)
 
 - [x] Six equipment slots, five class weapon lines, five sets, rarity tiers and visible gear.
@@ -109,14 +117,6 @@ Classroom-device checks waived December 27, 2026 by instructor decision.
 - [x] Kingsgate locks, Ironvault gears and Deepdelve's Linux directory signs.
 - [x] Lumenspire binary practice stones and the festival at Mummer's Crossing.
 - [x] Skippable, replayable restoration sequences for these five villages.
-
-## Phase 9 · Village guardians · In review
-
-- [x] Eight original pixel guardians at restored landmarks. Existing completed villages qualify immediately.
-- [x] Topic-specific opening trials, rotating attacks, equipment bonuses and separate resolve for duels.
-- [x] Award one guardian seal, 25 gold and one rare ore per first victory. Practice rematches leave student records and rewards untouched.
-- [x] Preserve village restoration replays, Lumenspire practice and the Hollow Citadel requirements.
-- [ ] Approve the playable preview and release to main.
 
 ## Backlog · Suggestions awaiting selection
 
