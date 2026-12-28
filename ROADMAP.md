@@ -4,16 +4,16 @@ Updated December 27, 2026 · [Game repository](https://github.com/robertspeciale
 
 Checked items are implemented in the section named below. Only the **On main** section describes the classroom build. At each release, move shipped work there, link its commit and date, and leave unfinished pieces open. Keep new suggestions under **Backlog** until selected.
 
-## In review · Phase 6 · Wardens
+## On main
+
+### Phase 6 · Wardens · December 27, 2026 · [5f32454](https://github.com/robertspeciale-39/cybercrown/commit/5f324545efdec01a7abfe398a1983ea715a434b7)
 
 - [x] 6A · Give all five classes a distinct pixel icon and skill effect. Show the effect in character creation, after village trials and during attacks. Add damage, healing and victory effects with reduced-motion support.
 - [x] 6B · Add seven armor dyes plus the class default, topknot and twin buns, a Shadowblade hood toggle, four portrait frames including plain, and three expressions.
 - [x] 6C · Gather elixirs, gold, Insight, Second Chances and Cursed Tome counts in a satchel. Display actual healing and prevent wasted elixirs at full health.
 - [x] 6D · Refresh all six quiz formats with clearer headings, wrapping answers, keyboard focus, full selected matching text and compact rune controls.
 - [x] Test the creator, satchel, five battle effects and six question formats in Chromium. Check long questions at 390 pixels wide.
-- [ ] Approve for release to main.
-
-## On main
+- [x] Approved for release to main.
 
 ### Phase 5 and title screen · December 27, 2026 · [48202c1](https://github.com/robertspeciale-39/cybercrown/commit/48202c1e2a3f9028f7fd2427121cf1b431789d6a)
 
