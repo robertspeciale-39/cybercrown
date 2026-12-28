@@ -4,15 +4,15 @@ Updated December 27, 2026 · [Game repository](https://github.com/robertspeciale
 
 Checked items are implemented in the section named below. Only the **On main** section describes the classroom build. At each release, move shipped work there, link its commit and date, and leave unfinished pieces open. Keep new suggestions under **Backlog** until selected.
 
-## In review · Phase 5 and title screen
+## On main
+
+### Phase 5 and title screen · December 27, 2026 · [48202c1](https://github.com/robertspeciale-39/cybercrown/commit/48202c1e2a3f9028f7fd2427121cf1b431789d6a)
 
 - [x] Create a candlelit title screen with a gold pixel wordmark, the castle skyline and a compact quest menu.
 - [x] Add a skippable Citadel approach after all eight towns are restored. Respect reduced motion and introduction settings.
 - [x] Change the throne room, stained glass, seal and health bar as the King enters each of three phases. Restore the room to gold at victory.
 - [x] Test title controls, the gate, phase previews, quiz entry, reduced motion and the victory certificate in the standalone preview.
-- [ ] Approve for release to main.
-
-## On main
+- [x] Approved for release to main.
 
 ### Phases 4F–4J · Village updates · December 27, 2026 · [1be6f3d](https://github.com/robertspeciale-39/cybercrown/commit/1be6f3ddfb459066aa5b6f0c87450554c7a18338)
 
