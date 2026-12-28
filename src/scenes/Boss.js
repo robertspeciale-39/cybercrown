@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { canvas, bossCanvas, phaseLights, addCharTexture, rng } from '../art.js';
+import { bossCanvas, phaseLights, addCharTexture } from '../art.js';
 import { ui, el, say, trial, sfx, showHud, renderHud } from '../ui.js';
 import { S, save, drawQuestion, record, derived, roll } from '../state.js';
 import { QUESTIONS } from '../questions.js';
@@ -8,28 +8,9 @@ import { showCertificate } from '../certificate.js';
 
 const BOSS_MAX = 100;
 
-function throneRoom() {
-  const [c, ctx] = canvas(640, 360);
-  const g = ctx.createLinearGradient(0, 0, 0, 360);
-  g.addColorStop(0, '#120a1c'); g.addColorStop(1, '#2a1424');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 640, 360);
-  const r = rng(21);
-  // stone wall bricks
-  for (let y = 0; y < 250; y += 12) for (let x = (y / 12) % 2 ? -12 : 0; x < 640; x += 24) {
-    ctx.fillStyle = `rgba(80,60,100,${0.15 + r() * 0.15})`; ctx.fillRect(x + 1, y + 1, 22, 10);
-  }
-  // pillars
-  [60, 180, 460, 580].forEach((x) => { ctx.fillStyle = '#1a1226'; ctx.fillRect(x - 18, 20, 36, 240); ctx.fillStyle = '#2e2240'; ctx.fillRect(x - 14, 20, 6, 240); });
-  // floor
-  ctx.fillStyle = '#1c1220'; ctx.fillRect(0, 250, 640, 110);
-  for (let x = 0; x < 640; x += 32) { ctx.fillStyle = 'rgba(255,255,255,0.03)'; ctx.fillRect(x, 250, 1, 110); }
-  // lava cracks
-  ctx.strokeStyle = '#ff6a2a'; ctx.lineWidth = 2;
-  for (let i = 0; i < 7; i++) { let x = r() * 640, y = 260 + r() * 90; ctx.beginPath(); ctx.moveTo(x, y); for (let j = 0; j < 4; j++) { x += 10 + r() * 20; y += (r() - 0.5) * 12; ctx.lineTo(x, y); } ctx.stroke(); }
-  // banners with the Blight sigil
-  [120, 520].forEach((x) => { ctx.fillStyle = '#3b1f45'; ctx.fillRect(x - 14, 30, 28, 70); ctx.fillStyle = '#39ff88'; ctx.fillRect(x - 4, 50, 8, 8); ctx.fillRect(x - 1, 58, 2, 20); });
-  return c;
-}
+import { hall, skyline } from '../citadel.js';
+const quiet = () => S.settings.still || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const names = ['The Eight Seals','The Cursed Tome','Final Wrath'];
 
 export default class Boss extends Phaser.Scene {
   constructor() { super('Boss'); }
@@ -37,18 +18,20 @@ export default class Boss extends Phaser.Scene {
   create() {
     // Guard: the boss can only be fought once every town is cleansed
     if (!TOWN_IDS.every((t) => S.town[t]?.complete)) { this.scene.start('Overworld'); return; }
-    if (!this.textures.exists('throne')) this.textures.addCanvas('throne', throneRoom());
+    for (let i=1;i<=4;i++) {
+      if (!this.textures.exists('hall'+i)) this.textures.addCanvas('hall'+i,hall(i));
+    }
     if (S.bossHp == null) S.bossHp = BOSS_MAX;
     for (const phase of [1, 2, 3]) for (const frame of [0, 1]) {
       const key = `king-${phase}-${frame}`;
       if (!this.textures.exists(key)) this.textures.addCanvas(key, bossCanvas(frame, phase));
     }
-    this.add.image(320, 180, 'throne');
+    this.room = this.add.image(320,180,'hall'+this.phase());
     this.aura = this.add.circle(440, 168, 103, 0x55ffaf, 0.10);
     this.magic = this.add.graphics();
     this.tick = 0;
     this.boss = this.add.image(440, 178, `king-${this.phase()}-0`).setScale(5);
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!quiet()) {
       this.tweens.add({ targets: [this.boss, this.aura], y: '-=8', duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       this.magicTimer = this.time.addEvent({ delay: 90, loop: true, callback: () => {
         this.tick++;
@@ -65,7 +48,44 @@ export default class Boss extends Phaser.Scene {
     this.events.once('shutdown', () => this.bar.remove());
     this.drawBar();
     this.usedTome = [];
-    this.time.delayedCall(300, () => this.fight());
+    if (quiet() || S.settings.intro===false || S.bossHp<BOSS_MAX) {
+      this.time.delayedCall(300, () => this.fight());
+    } else this.approach();
+  }
+
+  approach() {
+    if (!this.textures.exists('causeway')) this.textures.addCanvas('causeway',skyline(true));
+    const gate = this.add.image(320,180,'causeway').setDepth(100);
+    const root = document.getElementById('ui'), layer = el('div','citadel-entry restoration');
+    const skip = el('button','btn','Skip');
+    layer.append(el('div','','The Hollow Citadel'),skip);
+    root.append(layer);
+    root.classList.add('show-restoration');
+    ui.busy++;
+    const tween = this.tweens.add({targets:gate,scale:1.65,y:164,duration:3950,ease:'Sine.inOut'});
+    let finished=false;
+    const cancel=()=>finish(true);
+    const key=e=>{
+      if (['Escape',' ','Enter'].includes(e.key)) {
+        e.preventDefault();e.stopImmediatePropagation();
+        if (!e.repeat) finish(false);
+      }
+    };
+    const timer=this.time.delayedCall(4000,()=>finish(false));
+    const finish=aborted=>{
+      if(finished)return;
+      finished=true;
+      document.removeEventListener('keydown',key,true);
+      this.events.off('shutdown',cancel);
+      layer.remove();root.classList.remove('show-restoration');ui.busy--;
+      if(aborted)return;
+      timer.remove();tween.stop();gate.destroy();
+      this.fight();
+    };
+    this.events.once('shutdown',cancel);
+    document.addEventListener('keydown',key,true);
+    skip.onclick=()=>finish(false);
+    skip.focus();
   }
 
   drawMagic() {
@@ -99,7 +119,9 @@ export default class Boss extends Phaser.Scene {
 
   drawBar() {
     this.drawMagic();
-    this.bar.innerHTML = `<div class="bossname">The Hollow King</div><div class="bosshp"><div style="width:${(S.bossHp / BOSS_MAX) * 100}%"></div></div>`;
+    this.room.setTexture('hall'+this.phase());
+    this.bar.dataset.phase = String(this.phase());
+    this.bar.innerHTML = `<div class="bossname">The Hollow King · ${this.phase()} / 3 · ${names[this.phase()-1]}</div><div class="bosshp"><div style="width:${(S.bossHp / BOSS_MAX) * 100}%"></div></div>`;
   }
 
   phase() { return S.bossHp > 66 ? 1 : S.bossHp > 33 ? 2 : 3; }
@@ -116,14 +138,16 @@ export default class Boss extends Phaser.Scene {
 
   async fight() {
     const king = 'The Hollow King';
-    await say(king, null, `So, the Warden who freed all eight towns comes for my crown. Every secret, every password, every packet in this realm bends to me now. Answer my riddles, or be hollowed!`);
+    if (this.phase() === 2) await say(king,null,'The Tome lies open, Warden. What have you learned since we last met?');
+    else if (this.phase() === 3) await say(king,null,'Even now you return? Then face my final wrath!');
+    else await say(king, null, `So, the Warden who freed all eight towns comes for my crown. Every secret, every password, every packet in this realm bends to me now. Answer my riddles, or be hollowed!`);
     let lastPhase = this.phase();
     const d = derived(S.hero);
     while (S.bossHp > 0) {
       const ph = this.phase();
       if (ph !== lastPhase) {
         lastPhase = ph;
-        this.cameras.main.shake(400, 0.01);
+        if (!quiet()) this.cameras.main.shake(400, 0.01);
         if (ph === 2) await say(king, null, S.tome.length ? 'Enough! I call upon your own failures. Every riddle you missed is bound in your Cursed Tome, and now it turns against you!' : 'Enough! Rise, my Blight! ...What? Your Cursed Tome is empty? Then face my sharpest riddles!');
         if (ph === 3) { await say(king, null, 'NO! The Crown slips... I will not fall to a Warden! Feel my full wrath!'); }
       }
@@ -168,7 +192,7 @@ export default class Boss extends Phaser.Scene {
         targets: bolt, x: this.hero.x, y: this.hero.y - 50, duration: 300,
         onComplete: () => {
           bolt.destroy();
-          if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.cameras.main.shake(250, 0.012);
+          if (!quiet()) this.cameras.main.shake(250, 0.012);
           this.hero.setTint(0xff6666); this.time.delayedCall(150, () => this.hero.clearTint());
           S.hp = Math.max(0, S.hp - dmg); renderHud();
           this.pop(this.hero.x, this.hero.y - 110, `-${dmg} HP`, '#ff6b6b');
@@ -187,11 +211,15 @@ export default class Boss extends Phaser.Scene {
     this.magicTimer?.remove();
     this.magic.clear();
     sfx('win');
-    this.cameras.main.flash(800, 255, 255, 255);
+    this.bar.hidden=true;
+    this.room.setTexture('hall4');
+    if (!quiet()) this.cameras.main.flash(650, 255, 226, 160);
     this.tweens.killTweensOf([this.boss, this.aura]);
-    this.tweens.add({ targets: [this.boss, this.aura], alpha: 0, scale: 0.5, angle: 20, duration: 1200 });
+    if (quiet()) { this.boss.setVisible(false); this.aura.setVisible(false); }
+    else this.tweens.add({ targets: [this.boss, this.aura], alpha: 0, scale: 0.5, angle: 20, duration: 1200 });
     const crown = this.add.image(440, 120, 'crownIcon').setScale(4).setAlpha(0);
-    this.tweens.add({ targets: crown, alpha: 1, y: 200, duration: 1400, delay: 600 });
+    if (quiet()) crown.setAlpha(1).setY(200);
+    else this.tweens.add({ targets: crown, alpha: 1, y: 200, duration: 1400, delay: 600 });
     await new Promise((r) => this.time.delayedCall(2000, r));
     await say('The Hollow King', null, 'Impossible... The Crown... was... mine...');
     await say('Narrator', null, `The Hollow King crumbles to ash. ${S.hero.name} lifts the Cyber Crown, and its green light washes across the realm. Locks hold. Secrets stay secret. Messages arrive true. Eldmoor is saved!`);

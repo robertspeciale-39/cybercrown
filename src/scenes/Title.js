@@ -1,33 +1,11 @@
 import Phaser from 'phaser';
 import { canvas, rng, OUT } from '../art.js';
+import { skyline, wordmark } from '../citadel.js';
 import { modal, el, sfx } from '../ui.js';
 import { hasSave, load, newState, clearSave, S } from '../state.js';
 import { showCertificate } from '../certificate.js';
 
-export function nightBackdrop() {
-  const [c, ctx] = canvas(640, 360);
-  const g = ctx.createLinearGradient(0, 0, 0, 360);
-  g.addColorStop(0, '#0b0a1f'); g.addColorStop(0.6, '#2a1c3f'); g.addColorStop(1, '#4a2a3a');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 640, 360);
-  const r = rng(3);
-  // far mountains
-  ctx.fillStyle = '#1c1530';
-  ctx.beginPath(); ctx.moveTo(0, 360);
-  for (let x = 0; x <= 640; x += 20) ctx.lineTo(x, 230 - Math.abs(Math.sin(x / 70)) * 60 - r() * 12);
-  ctx.lineTo(640, 360); ctx.fill();
-  // castle on the hill
-  ctx.fillStyle = '#110c1d';
-  ctx.beginPath(); ctx.moveTo(0, 360); ctx.lineTo(0, 300); ctx.quadraticCurveTo(320, 220, 640, 300); ctx.lineTo(640, 360); ctx.fill();
-  const p = (x, y, w, h) => ctx.fillRect(x, y, w, h);
-  p(270, 190, 100, 70); p(255, 160, 24, 100); p(361, 160, 24, 100); p(305, 140, 30, 60);
-  for (let x = 255; x < 385; x += 8) p(x, 154, 5, 6);
-  p(300, 128, 40, 14);
-  ctx.fillStyle = '#f2d47a';
-  [[263, 180], [369, 180], [316, 160], [290, 215], [345, 215]].forEach(([x, y]) => p(x, y, 4, 6));
-  // ground fog
-  for (let i = 0; i < 12; i++) { ctx.fillStyle = 'rgba(180,160,220,0.05)'; ctx.fillRect(0, 280 + i * 6, 640, 4); }
-  return c;
-}
+export const nightBackdrop = skyline;
 
 export default class Title extends Phaser.Scene {
   constructor() { super('Title'); }
@@ -36,7 +14,8 @@ export default class Title extends Phaser.Scene {
     if (!this.textures.exists('night')) this.textures.addCanvas('night', nightBackdrop());
     this.add.image(320, 180, 'night');
     const r = rng(9);
-    for (let i = 0; i < 70; i++) {
+    const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (let i = 0; motion && i < 70; i++) {
       const s = this.add.rectangle(r() * 640, r() * 170, 1, 1, 0xffffff, 0.8);
       this.tweens.add({ targets: s, alpha: 0.15, duration: 800 + r() * 2000, yoyo: true, repeat: -1, delay: r() * 2000 });
     }
@@ -46,11 +25,6 @@ export default class Title extends Phaser.Scene {
     cx.fillStyle = '#d4a017'; cx.fillRect(1, 6, 18, 5); cx.fillRect(1, 3, 3, 3); cx.fillRect(8, 2, 4, 4); cx.fillRect(16, 3, 3, 3);
     cx.fillStyle = '#39ff88'; cx.fillRect(9, 7, 2, 2);
     if (!this.textures.exists('crownIcon')) this.textures.addCanvas('crownIcon', cc);
-    const glow = this.add.circle(320, 105, 26, 0x39ff88, 0.18);
-    const crown = this.add.image(320, 105, 'crownIcon').setScale(2);
-    this.tweens.add({ targets: [crown, glow], y: 98, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    this.tweens.add({ targets: glow, scale: 1.3, alpha: 0.08, duration: 1600, yoyo: true, repeat: -1 });
-
     this.menu();
     this.events.once('shutdown', () => this.dom?.remove());
   }
@@ -59,14 +33,15 @@ export default class Title extends Phaser.Scene {
     const ui = document.getElementById('ui');
     this.dom = el('div', 'title-menu');
     this.dom.innerHTML = `
-      <h1>The Cyber Crown</h1>
-      <p class="tagline">A Cyber 1 Midterm Quest</p>
-      <div class="menu-btns">
+      <h1 aria-label="The Cyber Crown"></h1>
+      <p class="tagline">Eight towns. One stolen crown.</p>
+      <div class="menu-btns"><small>◆ &nbsp; CYBER 1 MIDTERM QUEST &nbsp; ◆</small>
         ${hasSave() ? '<button class="btn big" data-a="continue">Continue Quest</button>' : ''}
         <button class="btn big" data-a="new">New Quest</button>
         <button class="btn" data-a="how">How to Play</button>
         <button class="btn" data-a="credits">Credits</button>
       </div>`;
+    this.dom.querySelector('h1').append(wordmark());
     ui.appendChild(this.dom);
     this.dom.querySelectorAll('button').forEach((b) => b.onclick = () => { sfx('blip'); this.action(b.dataset.a); });
     this.dom.querySelector('button').focus();

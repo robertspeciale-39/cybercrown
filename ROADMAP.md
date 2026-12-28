@@ -4,6 +4,14 @@ Updated December 27, 2026 · [Game repository](https://github.com/robertspeciale
 
 Checked items are implemented in the section named below. Only the **On main** section describes the classroom build. At each release, move shipped work there, link its commit and date, and leave unfinished pieces open. Keep new suggestions under **Backlog** until selected.
 
+## In review · Phase 5 and title screen
+
+- [x] Create a candlelit title screen with a gold pixel wordmark, the castle skyline and a compact quest menu.
+- [x] Add a skippable Citadel approach after all eight towns are restored. Respect reduced motion and introduction settings.
+- [x] Change the throne room, stained glass, seal and health bar as the King enters each of three phases. Restore the room to gold at victory.
+- [x] Test title controls, the gate, phase previews, quiz entry, reduced motion and the victory certificate in the standalone preview.
+- [ ] Approve for release to main.
+
 ## On main
 
 ### Phases 4F–4J · Village updates · December 27, 2026 · [1be6f3d](https://github.com/robertspeciale-39/cybercrown/commit/1be6f3ddfb459066aa5b6f0c87450554c7a18338)
@@ -15,7 +23,7 @@ Checked items are implemented in the section named below. Only the **On main** s
 - [x] Label the exit, enlarge the main quest marker, point toward the next objective on the minimap and announce quest transitions.
 - [x] Verify in Chromium that cleansing and replay combined grant 30 gold and one elixir per village, including all three new sequences.
 - [x] Approved for release to main.
-- [ ] Check walking routes on a classroom device.
+
 
 ### Eldmoor · December 27, 2026 · [3597c71](https://github.com/robertspeciale-39/cybercrown/commit/3597c71a3425a91fd629715f6e1e4d9b6b5d9c65)
 
@@ -26,7 +34,7 @@ Checked items are implemented in the section named below. Only the **On main** s
 - [x] Give each village a synthesized soundscape, including birds, bells, forge strikes, cave drops, frogs, chimes, surf and lute. Separate ambient volume from global mute.
 - [x] Add a collapsible local map with a cyan player marker, gold objective, shop, notice board and exit. Update the objective after each quest step.
 - [x] Add Low, Standard and Enhanced village effect refresh rates. Keep player movement and quiz rules independent of quality.
-- [ ] Check readability and performance on a school Chromebook and listen to the volume balance in a classroom.
+Classroom-device checks waived December 27, 2026 by instructor decision.
 
 ### 4E · Overworld
 
@@ -77,4 +85,4 @@ Checked items are implemented in the section named below. Only the **On main** s
 - [ ] Animate class-specific actions such as a shield pulse, spellcasting, attacks, damage, healing and victory.
 - [ ] Expand class icons, hairstyles, armor colors, portrait frames and expressions.
 - [ ] Review inventory and quiz layouts for small displays and long answers.
-- [ ] Redesign the Hollow Citadel interior and final approach.
+
