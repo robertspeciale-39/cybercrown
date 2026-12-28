@@ -1,0 +1,74 @@
+# CyberCrown • Living roadmap
+
+Updated December 27, 2026 · [Game repository](https://github.com/robertspeciale-39/cybercrown)
+
+Checked items are implemented in the section named below. Only the **On main** section describes the classroom build. At each release, move shipped work there, link its commit and date, and leave unfinished pieces open. Keep new suggestions under **Backlog** until selected.
+
+## In review · Eldmoor
+
+### 4D · Visiting the villages
+
+- [x] Give all eight towns a first-visit camera pan with the town name and ritual. Skip with the button, Escape, Enter or Space. Keep the original greeting.
+- [x] Respect reduced motion and offer an introductions switch for subsequent new towns.
+- [x] Give each village a synthesized soundscape, including birds, bells, forge strikes, cave drops, frogs, chimes, surf and lute. Separate ambient volume from global mute.
+- [x] Add a collapsible local map with a cyan player marker, gold objective, shop, notice board and exit. Update the objective after each quest step.
+- [x] Add Low, Standard and Enhanced village effect refresh rates. Keep player movement and quiz rules independent of quality.
+- [ ] Check readability and performance on a school Chromebook and listen to the volume balance in a classroom.
+
+### 4E · Overworld
+
+- [x] Draw Eldmoor with forests, snowy ridges, marshland, river, coastline, a compass and a merchant sail.
+- [x] Give all eight towns and the Hollow Citadel distinct miniature landmarks.
+- [x] Mark restored sites with a check, open sites with a diamond and sealed sites with a cross and fog. Highlight accessible roads and show progress.
+- [x] Make both labels and landmarks selectable. Show topics on hover and keep Destinations for touch and keyboard users.
+- [x] Preserve the original roads, save location and eight-town Citadel requirement.
+- [ ] Review both phases and approve release to main.
+
+### Preview checks
+
+- [x] Compare new, four-town and eight-town maps. Confirm eight, three and zero sealed destinations respectively in the tour presets. Attempt the Citadel at four towns.
+- [x] Visit each village and confirm a single local map and the correct guild contact. Return to the map and check for leftover overlays.
+- [x] Test the Skip button, Escape, natural completion, reduced motion, minimap visibility, volume control and quality selection.
+- [ ] Before release, test a real saved quest across reloads and complete the final encounter in a full build. The tour uses temporary state and excludes the boss fight.
+
+## On main
+
+### Original classroom game · [8d9d18d](https://github.com/robertspeciale-39/cybercrown/commit/8d9d18df1ce1a287931b3e167a3eafe3a9cbc652)
+
+- [x] Character creation, local saves, health, elixirs, journal, Cursed Tome and certificate.
+- [x] Eight linked towns with guild, elder and rune challenges, six question formats, quest guards and a three-phase final battle.
+
+### Art and typography · [b26ffd4](https://github.com/robertspeciale-39/cybercrown/commit/b26ffd4f6475797682a2614d1e058242dadd3b9a)
+
+- [x] Refresh the well, Blight crystals, ritual particles and restoration colors.
+- [x] Give the Hollow King changing phase artwork, braziers and a tome.
+- [x] Use serif headings and readable system fonts for longer prompts while retaining pixel styling.
+
+### Phase 3 · Option C characters · [2a81c92](https://github.com/robertspeciale-39/cybercrown/commit/2a81c9280fed46c7b8bc799be37b5a9c7f7a79d6)
+
+- [x] Four-direction 32 × 48 sprites across five classes and five ancestries.
+- [x] Forty village NPCs, idle details, enlarged portraits, quiz reactions and creator previews.
+
+### 4A · First three villages · [5ac1c7b](https://github.com/robertspeciale-39/cybercrown/commit/5ac1c7bb337d4c1f5481eef7d053ec6a2accfc57)
+
+- [x] Thornhollow creek, chimney smoke and wildlife.
+- [x] Mirefen boardwalks, fog and fireflies.
+- [x] Stormwatch Harbor ships and lighthouse.
+
+### 4B and 4C · Five more villages · [4cb3fed](https://github.com/robertspeciale-39/cybercrown/commit/4cb3feda7d8b9bdcffc1273a5759a175ea46fdcf)
+
+- [x] Kingsgate locks, Ironvault gears and Deepdelve's Linux directory signs.
+- [x] Lumenspire binary practice stones and the festival at Mummer's Crossing.
+- [x] Skippable, replayable restoration sequences for these five villages.
+
+## Backlog · Suggestions awaiting selection
+
+- [ ] Extend restoration replay to Thornhollow, Mirefen and Stormwatch. Consider a short victory fanfare.
+- [ ] Add weather and day/night variations with a low-motion option.
+- [ ] Give villagers short walking routes and preserve easy access to quest contacts.
+- [ ] Explore a drawbridge, mine elevators, waterfalls and floating platforms.
+- [ ] Improve direction signs, quest markers and notifications after an objective changes.
+- [ ] Animate class-specific actions such as a shield pulse, spellcasting, attacks, damage, healing and victory.
+- [ ] Expand class icons, hairstyles, armor colors, portrait frames and expressions.
+- [ ] Review inventory and quiz layouts for small displays and long answers.
+- [ ] Redesign the Hollow Citadel interior and final approach.

@@ -1,3 +1,4 @@
+import { equipTown, introduce } from '../world.js';
 import { realmIds, beats } from '../realms.js';
 import { routes, buildVillage } from '../villages.js';
 import Phaser from 'phaser';
@@ -103,11 +104,14 @@ export default class Town extends Phaser.Scene {
 
     showHud();
     this.objectives();
+    equipTown(this);
     if (!this.st.entered) {
       this.st.entered = true;
       if (S.hero.cls === 'ciphermage') { S.insight++; renderHud(); }
       save();
-      this.time.delayedCall(250, () => say(D.name, null, D.intro));
+      const greet = () => say(D.name, null, D.intro);
+      if (S.settings.intro === false || matchMedia('(prefers-reduced-motion: reduce)').matches) greet();
+      else introduce(this).then(active => { if (active) greet(); });
     }
   }
 
@@ -165,7 +169,13 @@ export default class Town extends Phaser.Scene {
     const people = [this.D.guild, this.D.elder, this.D.shop, ...this.D.amb];
     people.forEach((person, i) => this.npc(['guild','elder','shop','amb0','amb1'][i], person.o, ...this.route[i]));
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      this.time.addEvent({ delay: 100, loop: true, callback: () => this.animateVillage(this.time.now / 1000) });
+      let last = -Infinity;
+      this.time.addEvent({ delay: 50, loop: true, callback: () => {
+        const interval = { low: 300, enhanced: 50 }[S.settings.quality] ?? 100;
+        if (this.time.now - last < interval - 4) return;
+        last = this.time.now;
+        this.animateVillage(last / 1000);
+      } });
     }
     this.events.once('shutdown', () => {
       this.releaseVillage();

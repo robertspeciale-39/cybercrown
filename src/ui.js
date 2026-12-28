@@ -12,10 +12,55 @@ const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--
 
 // ---------- Sound (tiny WebAudio blips, no files) ----------
 let actx = null;
+
+// One audio context for the game. Browsers may require a user gesture to resume it.
+export function soundContext() {
+  try {
+    actx ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume().catch(() => {});
+    return actx;
+  } catch { return null; }
+}
+
+function worldSettings() {
+  const m = modal(`<h2>World settings</h2>
+    <label>Village graphics<select name="quality">
+      <option value="low">Low · fewer animations</option>
+      <option value="standard">Standard</option>
+      <option value="enhanced">Enhanced · smoother effects</option>
+    </select></label>
+    <p><label><input type="checkbox" name="map"> Show town minimap</label></p>
+    <p><label><input type="checkbox" name="intro"> Show first-visit introductions</label></p>
+    <label>Ambient volume <output></output><input type="range" name="ambient" min="0" max="100" step="5"></label>
+    <p class="note">Zero silences the surroundings. The speaker button mutes all game audio.</p>
+    <button class="btn" data-close>Done</button>`, 'world-settings');
+  const settings = S.settings;
+  const changed = () => { save(); window.dispatchEvent(new Event('crown-settings')); };
+  const quality = m.box.querySelector('select');
+  quality.value = settings.quality ?? 'standard';
+  quality.onchange = () => { settings.quality = quality.value; changed(); };
+  for (const input of m.box.querySelectorAll('[type=checkbox]')) {
+    input.checked = settings[input.name] !== false;
+    input.onchange = () => { settings[input.name] = input.checked; changed(); };
+  }
+  const vol = m.box.querySelector('[type=range]');
+  const label = m.box.querySelector('output');
+  vol.value = settings.ambient ?? 25;
+  label.value = vol.value + '%';
+  vol.oninput = () => {
+    settings.ambient = Number(vol.value);
+    label.value = vol.value + '%';
+    if (settings.ambient && !settings.mute) soundContext();
+    changed();
+  };
+  m.box.querySelector('[data-close]').onclick = () => m.close();
+  quality.focus();
+}
+
 export function sfx(kind) {
   if (S?.settings?.mute) return;
   try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (!soundContext()) return;
     const notes = {
       blip: [[660, 0.04]], coin: [[988, 0.06], [1319, 0.1]], good: [[523, 0.08], [659, 0.08], [784, 0.14]],
       bad: [[220, 0.12], [165, 0.2]], dice: [[400, 0.02], [520, 0.02], [460, 0.02], [600, 0.02]], hit: [[180, 0.06], [90, 0.1]],
@@ -72,6 +117,7 @@ export function renderHud() {
       <button class="hbtn" data-a="journal" title="Journal">📜 Journal</button>
       <button class="hbtn" data-a="sheet" title="Character sheet">🛡 Sheet</button>
       <button class="hbtn" data-a="mute" title="Sound on/off" aria-label="Toggle sound">${S.settings.mute ? '🔇' : '🔊'}</button>
+      <button class="hbtn" data-a="world" aria-label="World settings" title="World settings">⚙</button>
       <button class="hbtn" data-a="big" title="Text size" aria-label="Toggle large text">A+</button>
     </div>`;
   hudEl.querySelector('.hud-portrait').appendChild(portrait(S.hero, 44));
@@ -84,7 +130,12 @@ export function drinkElixir() {
 }
 function hudAction(a) {
   if (a === 'elixir') drinkElixir();
-  if (a === 'mute') { S.settings.mute = !S.settings.mute; save(); renderHud(); }
+  if (a === 'world') worldSettings();
+  if (a === 'mute') {
+    S.settings.mute = !S.settings.mute;
+    if (!S.settings.mute) soundContext();
+    save(); renderHud(); window.dispatchEvent(new Event('crown-settings'));
+  }
   if (a === 'big') { S.settings.big = !S.settings.big; document.body.classList.toggle('big', S.settings.big); save(); }
   if (a === 'journal') journal();
   if (a === 'sheet') sheet();

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { parchmentMap, townIcon, addCharTexture } from '../art.js';
+import { atlas, miniature } from '../atlas.js';
+import { addCharTexture } from '../art.js';
 import { el, say, showHud, toast, ui } from '../ui.js';
 import { S, save } from '../state.js';
 import { TOPICS } from '../questions.js';
@@ -8,13 +9,13 @@ import { ROADS, TOWN_IDS } from '../towns.js';
 export const TOWNS = {
   thornhollow: { name: 'Thornhollow', topic: 'protect', x: 120, y: 250, kind: 'town' },
   kingsgate: { name: 'Kingsgate', topic: 'pwattack', x: 200, y: 160, kind: 'town' },
-  ironvault: { name: 'Ironvault', topic: 'auth', x: 270, y: 92, kind: 'town' },
+  ironvault: { name: 'Ironvault', topic: 'auth', x: 252, y: 94, kind: 'town' },
   mirefen: { name: 'Mirefen', topic: 'malware', x: 320, y: 262, kind: 'town' },
   deepdelve: { name: 'Deepdelve Tunnels', topic: 'linux', x: 395, y: 112, kind: 'town' },
-  lumenspire: { name: 'Lumenspire', topic: 'binary', x: 455, y: 200, kind: 'town' },
-  stormwatch: { name: 'Stormwatch Harbor', topic: 'network', x: 520, y: 290, kind: 'town' },
-  mummers: { name: "Mummer's Crossing", topic: 'social', x: 545, y: 160, kind: 'town' },
-  citadel: { name: 'The Hollow Citadel', topic: null, x: 592, y: 74, kind: 'citadel' },
+  lumenspire: { name: 'Lumenspire', topic: 'binary', x: 431, y: 203, kind: 'town' },
+  stormwatch: { name: 'Stormwatch Harbor', topic: 'network', x: 499, y: 276, kind: 'town' },
+  mummers: { name: "Mummer's Crossing", topic: 'social', x: 548, y: 158, kind: 'town' },
+  citadel: { name: 'The Hollow Citadel', topic: null, x: 561, y: 76, kind: 'citadel' },
 };
 const done = (id) => !!S.town[id]?.complete;
 // Thornhollow is always open. Other towns open when a neighboring town on the road is cleansed.
@@ -32,7 +33,9 @@ export default class Overworld extends Phaser.Scene {
   constructor() { super('Overworld'); }
 
   create() {
-    if (!this.textures.exists('map')) this.textures.addCanvas('map', parchmentMap(640, 360, TOWNS, ROADS));
+    this.moving = false;
+    if (this.textures.exists('map')) this.textures.remove('map');
+    this.textures.addCanvas('map', atlas(TOWNS, ROADS, isOpen, done));
     this.add.image(320, 180, 'map');
     addCharTexture(this, 'hero', S.hero);
     showHud();
@@ -41,22 +44,31 @@ export default class Overworld extends Phaser.Scene {
       { text: 'Storm the Hollow Citadel and reclaim the Cyber Crown', done: S.victory },
     ];
 
-    Object.entries(TOWNS).forEach(([id, t]) => {
-      const open = isOpen(id);
-      const key = `icon-${t.kind}-${open}`;
-      if (!this.textures.exists(key)) this.textures.addCanvas(key, townIcon(t.kind, !open));
-      const icon = this.add.image(t.x, t.y, key).setInteractive({ useHandCursor: true });
-      icon.on('pointerdown', () => this.travel(id));
-      icon.on('pointerover', () => icon.setScale(1.2));
-      icon.on('pointerout', () => icon.setScale(1));
-      this.add.text(t.x, t.y + 16, t.name, { fontFamily: '"Jacquard 12"', fontSize: '15px', color: open ? '#3a2416' : '#7d7060', resolution: 4 }).setOrigin(0.5, 0);
-      if (done(id)) this.add.text(t.x + 12, t.y - 18, '✔', { fontSize: '14px', color: '#2e7d32', resolution: 4 });
+    const label = (x,y,str,color,size=11) => this.add.text(x,y,str,{
+      fontFamily:'Arial, sans-serif',fontStyle:'bold',fontSize:size+'px',resolution:1,
+      color,backgroundColor:'#131727',padding:{x:5,y:3}
+    }).setOrigin(.5,0);
+    const title = 'ELDMOOR    •    ' + TOWN_IDS.filter(done).length + ' / 8 restored';
+    const info = label(302,325,title,'#ffe19a',12);
+    Object.entries(TOWNS).forEach(([id,t]) => {
+      const open = isOpen(id), cleared = id==='citadel' ? S.victory : done(id);
+      const key = 'atlas-'+id+'-'+open;
+      if (!this.textures.exists(key)) this.textures.addCanvas(key, miniature(id,open));
+      const icon = this.add.image(t.x,t.y-3,key);
+      const tag = label(t.x,t.y+14,(cleared?'✓ ':open?'◆ ':'× ')+t.name,
+        cleared?'#70f7c6':open?'#ffe19a':'#dfd3f1');
+      for(const obj of [icon,tag]) {
+        obj.setInteractive({useHandCursor:true});
+        obj.on('pointerdown',()=>this.travel(id));
+        obj.on('pointerover',()=>{
+          icon.setScale(1.1);
+          info.setText((t.topic ? TOPICS[t.topic] : 'Final battle')+'  •  '+(cleared?'Restored':open?'Open':'Sealed'));
+        });
+        obj.on('pointerout',()=>{icon.setScale(1);info.setText(title);});
+      }
     });
-
     const at = TOWNS[S.mapAt || 'thornhollow'];
-    this.hero = this.add.sprite(at.x - 14, at.y + 2, 'hero', 0).setScale(0.75);
-    this.add.text(320, 16, 'The Realm of Eldmoor', { fontFamily: '"Jacquard 12"', fontSize: '26px', color: '#3a2416', resolution: 4 }).setOrigin(0.5, 0);
-
+    this.hero = this.add.sprite(at.x - 24, at.y - 4, 'hero', 0).setScale(0.75);
     this.list();
     this.events.once('shutdown', () => this.dom?.remove());
     if (!S.introSeen) this.time.delayedCall(300, () => this.intro());
@@ -90,10 +102,10 @@ export default class Overworld extends Phaser.Scene {
       return;
     }
     this.moving = true;
-    const dist = Phaser.Math.Distance.Between(this.hero.x, this.hero.y, t.x - 14, t.y + 2);
+    const dist = Phaser.Math.Distance.Between(this.hero.x, this.hero.y, t.x - 24, t.y - 4);
     this.hero.play(this.hero.x < t.x ? 'hero-right' : 'hero-left');
     this.tweens.add({
-      targets: this.hero, x: t.x - 14, y: t.y + 2, duration: Math.max(200, dist * 12),
+      targets: this.hero, x: t.x - 24, y: t.y - 4, duration: Math.max(200, dist * 12),
       onComplete: async () => {
         this.hero.stop(); this.hero.setFrame(0); this.moving = false;
         S.mapAt = id; save();
