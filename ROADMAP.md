@@ -125,7 +125,8 @@ Classroom-device checks waived December 27, 2026 by instructor decision.
 - [x] 10D–E · Royal Decrees, student journal, class, student and topic CSV exports and print reports.
 - [x] 10F · Teacher controls, checkpoint recovery, practice, archive and override history.
 - [x] 10G · Local browser and simulated database checks with synthetic records.
-- [ ] Connect a test Supabase project, configure Vercel Preview and complete [hosted verification](CLASSROOM.md).
+- [x] Provision CyberCrown Test, verify table permissions and roll back a fictional classroom save.
+- [ ] Configure the teacher user and Vercel Preview credentials, then complete [hosted verification](CLASSROOM.md).
 - [ ] Approve review and deploy to main with production settings.
 
 ## Backlog · Suggestions awaiting selection

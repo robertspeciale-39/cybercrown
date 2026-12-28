@@ -6,15 +6,15 @@ The regular game still works without cloud credentials. The connected classroom 
 
 ## Set up a test classroom in your browser
 
-1. In [Supabase](https://supabase.com/dashboard), select a dedicated test project. Do not use a project containing unrelated student data. Open SQL Editor, start a new query and paste the contents of [school.sql](supabase/school.sql). Run once. Confirm that cc_classes and cc_players exist with row-level security enabled.
-2. Open Authentication and create one confirmed email and password user for yourself. Copy that user's UUID. Disable public signups for this dedicated project. Students do not need Supabase accounts.
-3. In the project settings, locate the project URL and create a backend secret key beginning with sb_secret_. Keep the key in the provider dashboards. Never put it in chat, the repository, the HTML preview or a VITE_ variable.
-4. Open the CyberCrown project on [Vercel](https://vercel.com/dashboard). Under Settings, Environment Variables, add the three entries below to Preview scoped to the trusted review/phase-10-command branch. Only grant secret access to trusted builds. Use a separate project and values for Production after approval.
+1. **Already completed.** CyberCrown Test in The 0x-Feed! is provisioned in US West. Both classroom tables passed a rollback test. Do not rerun [school.sql](supabase/school.sql) on this project. Use that migration only on a fresh database.
+2. Open [Authentication → Users](https://supabase.com/dashboard/project/benaumglfephltuwbtkq/auth/users) and create one confirmed email and password user for yourself. Copy that user's UUID. Disable public signups for this dedicated project. Students do not need Supabase accounts.
+3. In [API Keys](https://supabase.com/dashboard/project/benaumglfephltuwbtkq/settings/api-keys), create a backend secret key beginning with sb_secret_. Keep the key in the provider dashboards. Never put it in chat, the repository, the HTML preview or a VITE_ variable.
+4. Open the CyberCrown project on [Vercel](https://vercel.com/west-cta/cybercrown/settings/environment-variables). Under Settings, Environment Variables, add the three entries below to Preview scoped to the trusted review/phase-10-command branch. Only grant secret access to trusted builds. Use a separate project and values for Production after approval.
 5. In Deployments, redeploy the review branch after adding the variables. Open its deployment URL and append **/?teacher**. Log in with the teacher email and password. If sign-in expires, sign in again.
 
 | Variable | Value |
 |---|---|
-| SUPABASE_URL | Project URL without a trailing slash |
+| SUPABASE_URL | https://benaumglfephltuwbtkq.supabase.co |
 | SUPABASE_SECRET_KEY | Server-only secret for the dedicated project |
 | CC_TEACHER_ID | Authentication user UUID, not the email address |
 
