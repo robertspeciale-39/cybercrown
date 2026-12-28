@@ -29,7 +29,7 @@ export const SKIN_TONES = ['#fbe3d0', '#f3cfb3', '#e8b896', '#d9a07a', '#c68863'
   '#8fae7a', '#7a9bc0', '#9a9aa6', '#b39bc8'];
 export const HAIR_COLORS = ['#1f1a1a', '#4a2f1d', '#7a4f2a', '#8c3b22', '#d8b25a', '#e8e2cc', '#9a9a9a', '#b8392b', '#3d5fb0', '#3f8f5a', '#7b4fb0'];
 export const EYE_COLORS = ['#3b2414', '#3a6fc4', '#3f8f4a', '#8a6a2f', '#6b7380', '#7b4fb0', '#c88a1e'];
-export const HAIR_STYLES = ['short', 'long', 'ponytail', 'curly', 'braids', 'mohawk', 'bald'];
+export const HAIR_STYLES = ['short', 'long', 'ponytail', 'curly', 'braids', 'mohawk', 'topknot', 'twin buns', 'bald'];
 export const FRAMES = ['slim', 'standard', 'broad'];
 
 export const CLASS_LOOK = {
@@ -60,11 +60,11 @@ export function artist(ctx,unit=1,X=0,Y=0){
 function character(o) {
  const i = ({shieldwarden:0,ciphermage:1,shadowblade:2,pathfinder:5,mender:6})[o.cls] ??
    (o.look?.regalia === 'guild' ? 3 : o.look?.regalia === 'elder' ? 4 : 7);
- const base = ['#3160ac','#743db4','#494359','#285097','#87502d','#34734c','#ebdbb8',o.look?.main][i];
+ const base = (/^#[0-9a-f]{6}$/i.test(o.dye) ? o.dye : null) ?? ['#3160ac','#743db4','#494359','#285097','#87502d','#34734c','#ebdbb8',o.look?.main][i];
  const glow = ['#84bfff','#70f6fd','#ff6d75','#7cc6ff','#ffbe68','#bce789','#34c894',o.look?.trim][i];
  const hair = i===3 ? '#c9c8db' : o.hairColor;
  const palette = ['#21172b',base,shade(base,-.46),shade(base,.35),'#f2b952','#fff1ac',o.skin,shade(o.skin,-.25),shade(o.skin,.26),hair,shade(hair,-.42),shade(hair,.27),glow];
- return {i,palette,elf:o.ancestry==='elf',br:!!o.beard,hood:i===2||!!o.look?.hood};
+ return {i,palette,elf:o.ancestry==='elf',br:!!o.beard,hood:(i===2 && o.hood!=='down')||!!o.look?.hood};
 }
 
 function drawPortrait(ctx,o,exp){
@@ -157,6 +157,8 @@ function drawPortrait(ctx,o,exp){
  if(!hood){
  if(o.hair==='curly')for(let x=9;x<=39;x+=5){e(x,6+Math.abs(24-x)/3,5,5,b);e(x,5+Math.abs(24-x)/3,4,4,h)}
  if(o.hair==='braids')for(let x of [9,38])for(let n=0;n<7;n++){e(x+n%2,13+n*4,2,3,n===6?g:h);r(x,12+n*4,1,2,v)}
+ if(o.hair==='topknot'){e(24,5,8,5,b);e(23,4,6,4,h);r(19,8,11,2,g);r(20,2,5,1,v)}
+ if(o.hair==='twin buns')for(const x of [8,40]){e(x,9,7,7,b);e(x,8,6,6,h);r(x-3,5,5,2,v);r(x-3,14,6,2,g)}
  if(o.hair==='mohawk'){p(h,18,13,20,1,29,0,27,14);r(22,1,2,10,v)}
  if(o.hair==='ponytail'){e(38,10,6,7,b);r(34,6,3,6,g);p(h,38,7,45,8,47,29,41,21)}
  if(o.ancestry==='orcblood')for(let x of [18,28])p('#fff5ce',x,32,x,27,x+3,32)
@@ -246,6 +248,8 @@ function spriteFrame(o,dir,frame){
    if(o.hair==='ponytail'){e(22,6,4,4,b);r(22,8,4,13,h);r(22,9,4,2,g)}
    if(o.hair==='braids')for(let x of side?[22]:[8,24])for(let q=0;q<6;q++)e(x+q%2,10+3*q,2,2,q===5?g:h)
    if(o.hair==='curly')for(let x=8;x<=24;x+=4){e(x,5+Math.abs(x-16)/3,3,3,b);e(x,4+Math.abs(x-16)/3,2,2,h)}
+   if(o.hair==='topknot'){e(16,3,5,3,b);e(16,2,4,2,h);r(13,5,7,1,g)}
+   if(o.hair==='twin buns')for(const x of side?[23]:[7,25]){e(x,6,4,4,b);e(x,5,3,3,h);r(x-2,9,5,1,g)}
    if(o.hair==='mohawk'){r(14,1,5,7,h);r(15,1,1,6,v);r(12,1,9,2,h)}
    if(o.ancestry==='orcblood'&&dir!==3)for(let x of side?[9]:[12,19])r(x,15,2,3,'#fff3cd')
  }
@@ -277,7 +281,14 @@ export function buildCharSheet(o) {
 export function portrait(o,size=96) {
  const [src,pen]=canvas(48,48),[out,ctx]=canvas(size,size)
  out.setExpression=(expression=0)=>{
-   drawPortrait(pen,o,expression)
+   drawPortrait(pen,o,expression || ({cheerful:1,stern:2})[o.mood] || 0)
+   const trim=({sun:'#ffd37a',jade:'#75bc9d',violet:'#d5a8ff'})[o.trim]
+   if(trim){
+     const [r]=artist(pen)
+     for(const x of [0,40])for(const y of [0,40]){
+       r(x,y?46:0,8,2,trim);r(x?46:0,y,2,8,trim);r(x?42:4,y?42:4,2,2,'#fff6ce')
+     }
+   }
    ctx.drawImage(src,0,0,size,size)
  }
  out.setExpression()

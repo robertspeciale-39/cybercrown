@@ -1,3 +1,4 @@
+import { burst } from '../actions.js';
 import { landscape, still, stroll } from '../landscape.js';
 import { equipTown, introduce } from '../world.js';
 import { realmIds, beats } from '../realms.js';
@@ -106,6 +107,9 @@ export default class Town extends Phaser.Scene {
     showHud();
     this.objectives();
     equipTown(this);
+    const heal=()=>{if(!still())burst(this,this.player,'heal');};
+    window.addEventListener('warden-heal',heal);
+    this.events.once('shutdown',()=>window.removeEventListener('warden-heal',heal));
     const exit = this.spots[7];
     this.add.text(exit.x,exit.y-50,'← Map',{
       fontFamily:'Arial',fontSize:'9px',fontStyle:'bold',color:'#ffe9ae',
@@ -311,6 +315,7 @@ export default class Town extends Phaser.Scene {
     if (this.id === 'lumenspire' && q.type === 'bits' && r.correct) {
       this.st.binary = q.answer;
     }
+    if(!still()) burst(this,this.player,r.correct?S.hero.cls:'hurt');
     record(q, r.firstTry);
     if (S.hp <= 0) {
       await say('Guild Healers', null, 'The Blight overwhelms you and the world goes dark... You wake in the Guild Hall, patched up by the healers. They take a few coins for their trouble.');

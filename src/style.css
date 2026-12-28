@@ -255,3 +255,57 @@ input.err { border-color: var(--red) !important; animation: shake .3s; }
 .bossbar[data-phase="3"] .bosshp div {background:#ff8059}
 @media(max-height:510px){.title-menu{top:50%}.bossbar{top:84px;padding:2px}.bossbar .bossname{font-size:12px}}
 @media(max-width:620px){.bossbar{top:23vh;width:47vw}.bossbar .bossname{font-size:12px}}
+
+/* Warden equipment and trials */
+.creator .preview-box {display:flex;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 70% 48%,#544074,#18162f 75%);border:3px double #c58947;box-shadow:0 0 0 2px #21182b}
+.creator .preview-box canvas {image-rendering:pixelated}
+.creator .skill-demo {width:100%;margin:.6em 0 .25em;background:#332447;color:#ffdf92;font-size:.88em}
+.opt[data-k=cls] {display:inline-flex;align-items:center;gap:6px}
+.opt canvas,.pack canvas {image-rendering:pixelated}
+.opt canvas {width:24px;height:24px}
+.sheet-col,.sheet-grid,.sheet-page {min-width:0}
+@media(min-width:901px) and (min-height:635px){.sheet-col:first-child {position:sticky;top:6px;align-self:start}}
+@media(max-width:1050px) and (min-width:901px){.sheet-grid{grid-template-columns:222px minmax(0,1fr) 244px}}
+.pack,.trial {background:linear-gradient(115deg,#fff2d3,#efdbb4);border-color:#251c32;outline-color:#c99855;overflow-wrap:anywhere}
+.pack {max-width:575px}
+.pack-head,.trial-head {display:flex;align-items:center;gap:16px;background:linear-gradient(115deg,#1c1830,#422c52);border-bottom:3px solid #ba8448;color:#fff0d3;padding:14px 18px}
+.pack-head small {letter-spacing:.13em;color:#ffd77f;font-weight:bold}
+.pack-head h2,.trial .trial-title {color:#ffdc90;margin:0}
+.pack-head canvas {border:2px solid #dcab63}
+.inventory {margin:10px 0}
+.inventory [data-item] {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid #c9ae80}
+.inventory small {display:block;color:#594333}
+.inventory strong {font:bold 1.3em Georgia;color:#48274f}
+.inventory canvas {width:40px;height:40px;border:2px solid #9e7540}
+.pack .row {flex-wrap:wrap}
+.trial-meta {display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#684423;font-size:.9em;font-weight:bold;margin-top:12px}
+.trial-meta .topic-tag {background:#174e48;color:#fff5d9;margin:0;font-size:1em}
+.trial .prompt {line-height:1.4;margin:.65em 0}
+.trial-intro {opacity:1;font-style:normal;font-size:.93em;margin-top:.25em}
+.trial-head>div,.choices,.choice,.matchrow,.orderlist li span,.rune,.matchrow select,.matchlist {min-width:0}
+.trial .choices {grid-template-columns:minmax(0,1fr)}
+.trial .choice {display:flex;align-items:baseline;gap:.55em;border:2px solid #947249;background:#fffaf0;white-space:normal}
+.trial .choice b {flex:none;background:#352845;color:#ffda8b;margin:0}
+.trial .choice.on {border-color:#18656e;background:#d7efdf}
+.trial .choice:hover:not(:disabled){border-color:#392748;transform:none}
+.trial :focus-visible,.creator :focus-visible,.pack :focus-visible {outline:3px solid #18656e;outline-offset:2px}
+.trial .rune:not(.lit){color:#f8edd2}
+.trial .rune.lit {color:#231a33;background:#95e5c1}
+.trial button,.pack button{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:680px){
+  .creator{padding:5px}.sheet-page{padding:14px}
+  .hud {gap:3px}.hud-right{gap:2px}.hud .hbtn{font-size:12px;padding:3px}
+  .hud-left{padding:3px;align-self:start}.hud .hpbar{width:112px}.hud-stats{font-size:12px;gap:4px}.hud-portrait{display:none}
+  .panel.trial,.panel.pack {padding:14px;font-size:.9em}
+  .trial-head,.pack-head {padding:10px;gap:8px}
+  .trial .trial-face canvas{width:42px;height:42px}
+  .trial .runes{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .trial .typed{flex-direction:column}.trial .typed input{flex:auto}
+  .trial .orderlist{padding-left:0}
+}
+@media(prefers-reduced-motion:reduce){.trial *{transition:none!important;animation:none!important}}
+
+.match-detail {grid-column:1/-1;line-height:1.35;color:#174e48}
+.match-detail:empty{display:none}
+.trial .result{overflow-wrap:anywhere}
+@media(max-width:480px){.hud-name{max-width:114px;overflow-wrap:anywhere}.trial .rollrow{flex-wrap:wrap}.trial .choice{padding:.5em}}

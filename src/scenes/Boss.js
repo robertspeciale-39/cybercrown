@@ -1,3 +1,4 @@
+import { burst } from '../actions.js';
 import Phaser from 'phaser';
 import { bossCanvas, phaseLights, addCharTexture } from '../art.js';
 import { ui, el, say, trial, sfx, showHud, renderHud } from '../ui.js';
@@ -41,6 +42,9 @@ export default class Boss extends Phaser.Scene {
     addCharTexture(this, 'hero', S.hero);
     this.hero = this.add.sprite(170, 252, 'hero', 6).setScale(2).setOrigin(0.5, 1);
 
+    const heal=()=>{if(!quiet())burst(this,this.hero,'heal');};
+    window.addEventListener('warden-heal',heal);
+    this.events.once('shutdown',()=>window.removeEventListener('warden-heal',heal));
     showHud();
     ui.objectives = [{ text: 'Defeat the Hollow King and reclaim the Cyber Crown', done: false }];
     this.bar = el('div', 'bossbar');
@@ -171,8 +175,9 @@ export default class Boss extends Phaser.Scene {
   heroHit(dmg) {
     return new Promise((res) => {
       sfx('hit');
+      if(!quiet()) burst(this,this.hero,S.hero.cls);
       this.tweens.add({
-        targets: this.hero, x: 360, duration: 180, yoyo: true, ease: 'Quad.in',
+        targets: this.hero, x: quiet()?this.hero.x:360, duration: 180, yoyo: true, ease: 'Quad.in',
         onYoyo: () => {
           this.boss.setTintFill(0xffffff);
           this.time.delayedCall(90, () => this.boss.clearTint());
@@ -193,6 +198,7 @@ export default class Boss extends Phaser.Scene {
         onComplete: () => {
           bolt.destroy();
           if (!quiet()) this.cameras.main.shake(250, 0.012);
+          if(!quiet()) burst(this,this.hero,'hurt');
           this.hero.setTint(0xff6666); this.time.delayedCall(150, () => this.hero.clearTint());
           S.hp = Math.max(0, S.hp - dmg); renderHud();
           this.pop(this.hero.x, this.hero.y - 110, `-${dmg} HP`, '#ff6b6b');
@@ -211,6 +217,7 @@ export default class Boss extends Phaser.Scene {
     this.magicTimer?.remove();
     this.magic.clear();
     sfx('win');
+    if(!quiet()) this.time.delayedCall(1250,()=>burst(this,this.hero,'victory'));
     this.bar.hidden=true;
     this.room.setTexture('hall4');
     if (!quiet()) this.cameras.main.flash(650, 255, 226, 160);

@@ -1,3 +1,4 @@
+import { badge } from './actions.js';
 // DOM overlay UI: HUD, dialogue, question cards, dice, sound.
 import { S, save, roll, mod, finalStats, derived } from './state.js';
 import { TOPICS } from './questions.js';
@@ -124,6 +125,7 @@ export function renderHud() {
     </div>
     <div class="hud-right">
       <button class="hbtn" data-a="elixir" title="Drink an elixir" ${S.elixirs && S.hp < S.maxHp ? '' : 'disabled'}>🧪 ${S.elixirs}</button>
+      <button class="hbtn" data-a="pack" title="Open inventory">Satchel</button>
       <button class="hbtn" data-a="journal" title="Journal">📜 Journal</button>
       <button class="hbtn" data-a="sheet" title="Character sheet">🛡 Sheet</button>
       <button class="hbtn" data-a="mute" title="Sound on/off" aria-label="Toggle sound">${S.settings.mute ? '🔇' : '🔊'}</button>
@@ -135,10 +137,32 @@ export function renderHud() {
 }
 export function drinkElixir() {
   if (!S.elixirs || S.hp >= S.maxHp) return;
-  const amt = S.hero.cls === 'mender' ? 16 : 8;
-  S.elixirs--; S.hp = Math.min(S.maxHp, S.hp + amt); save(); sfx('heal'); toast(`You drink an elixir. +${amt} HP`); renderHud();
+  const amt = Math.min(S.maxHp-S.hp,S.hero.cls === 'mender' ? 16 : 8);
+  S.elixirs--; S.hp = Math.min(S.maxHp, S.hp + amt); save(); sfx('heal'); window.dispatchEvent(new Event('warden-heal')); toast(`You drink an elixir. +${amt} HP`); renderHud();
 }
+function satchel() {
+  const amount=S.hero.cls==='mender'?16:8;
+  const items=[
+    ['elixir','Healing elixirs',S.elixirs,'Restore up to '+amount+' HP each.'],
+    ['gold','Gold',S.gold,'Buy elixirs or scrolls in village shops.'],
+    ['insight','Insight',S.insight,'Remove a wrong choice when offered.'],
+    ['second','Second Chances',S.second,'Retry a missed question when offered.'],
+    ['tome','Cursed Tome',S.tome.length,'Missed trials can return in the Citadel.']
+  ];
+  const m=modal(`<header class="pack-head"><div><small>WARDEN’S SATCHEL</small><h2>${esc(S.hero.name)}</h2><strong>${S.hp} / ${S.maxHp} HP</strong></div></header>
+    <div class="inventory">${items.map(([id,title,count,desc])=>`<div data-item="${id}"><div><b>${title}</b><small>${desc}</small></div><strong>${count}</strong></div>`).join('')}</div>
+    <div class="row"><button class="btn" data-use ${S.hp>=S.maxHp||!S.elixirs?'disabled':''}>${!S.elixirs?'No elixirs':S.hp>=S.maxHp?'Full health':'Drink elixir (+'+Math.min(S.maxHp-S.hp,amount)+' HP)'}</button><button class="btn ghost" data-close>Close</button></div>`,'pack');
+  m.box.querySelector('header').prepend(portrait(S.hero,72));
+  m.box.querySelectorAll('[data-item]').forEach(row=>row.prepend(badge(row.dataset.item)));
+  m.box.querySelector('[data-use]').onclick=()=>{m.close();drinkElixir();};
+  const close=m.box.querySelector('[data-close]');
+  close.onclick=()=>{m.close();hudEl.querySelector('[data-a=pack]')?.focus();};
+  m.box.onkeydown=e=>{if(e.key==='Escape')close.click();};
+  close.focus();
+}
+
 function hudAction(a) {
+  if (a === 'pack') satchel();
   if (a === 'elixir') drinkElixir();
   if (a === 'world') worldSettings();
   if (a === 'mute') {
@@ -223,10 +247,11 @@ export function trial(opts) {
     let bits = [0, 0, 0, 0, 0, 0, 0, 0];
     const PLACES = [128, 64, 32, 16, 8, 4, 2, 1];
 
+    const mode = {mc:'Choose one',multi:'Select all',typed:'Type an answer',order:'Put in order',match:'Match pairs',bits:'Binary runes'}[q.type];
     const head = () => `
       <div class="trial-head"><div class="trial-face"></div><div><div class="trial-title">${esc(opts.title)}</div>
       ${opts.intro ? `<div class="trial-intro">${esc(opts.intro)}</div>` : ''}</div></div>
-      <div class="topic-tag">${esc(TOPICS[q.topic])}</div>
+      <div class="trial-meta"><span class="topic-tag">${esc(TOPICS[q.topic])}</span><span>${mode}</span></div>
       <p class="prompt">${esc(q.prompt)}</p>`;
 
     function render() {
@@ -241,22 +266,31 @@ export function trial(opts) {
       } else if (q.type === 'typed') {
         body += `<div class="typed"><input type="text" maxlength="40" aria-label="Your answer" placeholder="${q.topic === 'linux' ? 'Type the command...' : 'Type one word...'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" data-seal>Seal Answer</button></div>`;
       } else if (q.type === 'match') {
-        body += `<p class="hint">Choose the matching description for each item, then seal your answer.</p><div class="matchlist">${q.pairs.map((pr, i) => `<label class="matchrow"><span>${esc(pr[0])}</span><select data-m="${i}"><option value="">Choose...</option>${rights.map((ri) => `<option value="${ri}" ${matchSel[i] === String(ri) ? 'selected' : ''}>${esc(q.pairs[ri][1])}</option>`).join('')}</select></label>`).join('')}</div><button class="btn" data-seal>Seal Answer</button>`;
+        body += `<p class="hint">Choose the matching description for each item, then seal your answer.</p><div class="matchlist">${q.pairs.map((pr, i) => `<label class="matchrow"><span>${esc(pr[0])}</span><select data-m="${i}"><option value="">Choose...</option>${rights.map((ri) => `<option value="${ri}" ${matchSel[i] === String(ri) ? 'selected' : ''}>${esc(q.pairs[ri][1])}</option>`).join('')}</select><small class="match-detail"></small></label>`).join('')}</div><button class="btn" data-seal>Seal Answer</button>`;
       } else if (q.type === 'bits') {
         body += `<p class="hint">Click a rune to light it (1) or darken it (0). Place values are shown above each rune.</p><div class="runes">${PLACES.map((pv, i) => `<button class="rune ${bits[i] ? 'lit' : ''}" data-b="${i}" aria-pressed="${!!bits[i]}" aria-label="Place value ${pv}, ${bits[i] ? 'lit, 1' : 'dark, 0'}"><small>${pv}</small><b>${bits[i]}</b></button>`).join('')}</div><button class="btn" data-seal>Seal Answer</button>`;
       }
       m.box.innerHTML = body;
+      if (!firstTry) m.box.scrollTop = 0;
       if (opts.face) m.box.querySelector('.trial-face').appendChild(opts.face);
       wire();
+      if(!m.box.querySelector("input")) m.box.querySelector("button:not(:disabled),select")?.focus({preventScroll:true});
     }
 
     function wire() {
       const b = m.box;
       b.querySelectorAll('.choice:not(.check)').forEach((c) => c.onclick = () => check(+c.dataset.i));
-      b.querySelectorAll('.choice.check').forEach((c) => c.onclick = () => { const i = +c.dataset.i; picked.has(i) ? picked.delete(i) : picked.add(i); render(); });
+      b.querySelectorAll('.choice.check').forEach((c) => c.onclick = () => { const i = +c.dataset.i; picked.has(i) ? picked.delete(i) : picked.add(i); render(); b.querySelector('[data-i="'+i+'"]')?.focus(); });
       b.querySelectorAll('[data-up]').forEach((x) => x.onclick = () => { const n = +x.dataset.up; [order[n - 1], order[n]] = [order[n], order[n - 1]]; render(); m.box.querySelector(`[data-up="${n - 1}"]`)?.focus(); });
       b.querySelectorAll('[data-down]').forEach((x) => x.onclick = () => { const n = +x.dataset.down; [order[n + 1], order[n]] = [order[n], order[n + 1]]; render(); m.box.querySelector(`[data-down="${n + 1}"]`)?.focus(); });
-      b.querySelectorAll('[data-m]').forEach((x) => x.onchange = () => { matchSel[+x.dataset.m] = x.value; });
+      b.querySelectorAll('[data-m]').forEach((x) => {
+        const sync = () => {
+          matchSel[+x.dataset.m] = x.value;
+          x.nextElementSibling.textContent = x.value ? q.pairs[Number(x.value)][1] : '';
+        };
+        x.onchange = sync;
+        sync();
+      });
       b.querySelectorAll('[data-b]').forEach((x) => x.onclick = () => { const i = +x.dataset.b; bits[i] = bits[i] ? 0 : 1; sfx('blip'); render(); m.box.querySelector(`[data-b="${i}"]`)?.focus(); });
       const seal = b.querySelector('[data-seal]');
       if (seal) seal.onclick = () => check();
@@ -313,8 +347,10 @@ export function trial(opts) {
     async function outcome(ok) {
       opts.face?.setExpression?.(ok ? 1 : 2);
       m.box.innerHTML = head();
+      m.box.scrollTop = 0;
       if (opts.face) m.box.querySelector('.trial-face').appendChild(opts.face);
       const res = el('div', 'result ' + (ok ? 'good' : 'bad'));
+      res.setAttribute('aria-live','polite');
       m.box.appendChild(res);
       let crit = false, gold = 0, dmg = 0;
       if (ok) {

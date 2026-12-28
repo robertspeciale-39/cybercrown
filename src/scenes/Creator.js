@@ -1,3 +1,4 @@
+import { badge, skills, paintAction } from '../actions.js';
 import Phaser from 'phaser';
 import { portrait, buildCharSheet, SKIN_TONES, HAIR_COLORS, EYE_COLORS, HAIR_STYLES, FRAMES } from '../art.js';
 import { el, sfx } from '../ui.js';
@@ -8,7 +9,7 @@ const NAMES = ['Aric', 'Brynn', 'Caelan', 'Dara', 'Eryn', 'Fenwick', 'Galen', 'H
 
 function randomHero() {
   return {
-    name: pick(NAMES), gender: pick(Object.keys(PRONOUNS)), ancestry: pick(Object.keys(ANCESTRIES)), cls: pick(Object.keys(CLASSES)),
+    mood:'calm',trim:'sun',hood:'up',name: pick(NAMES), gender: pick(Object.keys(PRONOUNS)), ancestry: pick(Object.keys(ANCESTRIES)), cls: pick(Object.keys(CLASSES)),
     skin: pick(SKIN_TONES.slice(0, 10)), frame: pick(FRAMES), hair: pick(HAIR_STYLES), hairColor: pick(HAIR_COLORS), eyes: pick(EYE_COLORS),
     beard: Math.random() < 0.25,
     stats: Object.fromEntries(STATS.map((s) => [s, roll4d6()])),
@@ -20,12 +21,16 @@ export default class Creator extends Phaser.Scene {
 
   create() {
     this.add.image(320, 180, 'night').setAlpha(0.5);
+    this.idle = 0;
     this.h = randomHero();
     this.rerolls = 3; this.swap = null; this.frameN = 0; this.dirN = 0;
     this.dom = el('div', 'creator');
     document.getElementById('ui').appendChild(this.dom);
     this.render();
-    this.timer = setInterval(() => this.drawPreview(), 180);
+    this.timer = setInterval(() => {
+      if(this.performing) this.performing();
+      else if(!matchMedia('(prefers-reduced-motion: reduce)').matches && ++this.idle % 5===0) this.drawPreview();
+    },36);
     this.events.once('shutdown', () => { clearInterval(this.timer); this.dom.remove(); });
   }
 
@@ -43,6 +48,7 @@ export default class Creator extends Phaser.Scene {
 
   render() {
     const h = this.h;
+    this.performing = null;
     this.sheet = buildCharSheet(h);
     const st = finalStats(h), d = derived(h);
     const opts = (obj, key) => Object.entries(obj).map(([k, v]) => `<button class="opt ${h[key] === k ? 'on' : ''}" data-k="${key}" data-v="${k}" aria-pressed="${h[key] === k}">${v.name || v.label}</button>`).join('');
@@ -60,8 +66,9 @@ export default class Creator extends Phaser.Scene {
         <div class="sheet-grid">
           <div class="sheet-col">
             <div class="preview-box"><canvas id="preview" width="96" height="144" aria-label="Your character preview"></canvas></div>
+            <button class="btn skill-demo" data-skill>Preview ${skills[h.cls]}</button>
             <button class="btn ghost" data-random>🎲 Random Hero</button>
-            <label class="fld">Hero name<input id="hname" maxlength="16" value="${h.name}" autocomplete="off"></label>
+            <label class="fld">Hero name<input id="hname" maxlength="16"  autocomplete="off"></label>
             <div class="fld"><span>Gender &amp; pronouns</span><div class="opts">${opts(PRONOUNS, 'gender')}</div></div>
             <div class="derived">
               <div>❤ Max HP <b>${d.maxHp}</b></div><div>👁 Insight <b>${d.insight}</b></div>
@@ -71,6 +78,10 @@ export default class Creator extends Phaser.Scene {
           <div class="sheet-col">
             <div class="fld"><span>Ancestry</span><div class="opts">${opts(ANCESTRIES, 'ancestry')}</div><p class="note">${ANCESTRIES[h.ancestry].blurb}</p></div>
             <div class="fld"><span>Class</span><div class="opts">${opts(CLASSES, 'cls')}</div><p class="note"><b>${CLASSES[h.cls].role}.</b> ${CLASSES[h.cls].perk}</p></div>
+            <div class="fld"><span>Armor dye</span><div class="swatches">${sw(['#305eab','#743db4','#ab3849','#359280','#c48836','#484557','#e6d7ac'],'dye','Armor dye')}<button class="opt" data-k="dye" data-v="">Class default</button></div></div>
+            <div class="fld"><span>Portrait frame</span><div class="opts">${words(['sun','jade','violet','plain'],'trim')}</div></div>
+            <div class="fld"><span>Expression</span><div class="opts">${words(['calm','cheerful','stern'],'mood')}</div></div>
+            ${h.cls==='shadowblade'?'<div class="fld"><span>Hood</span><div class="opts">'+words(['up','down'],'hood')+'</div></div>':''}
             <div class="fld"><span>Skin tone</span><div class="swatches">${sw(SKIN_TONES, 'skin', 'Skin tone')}</div></div>
             <div class="fld"><span>Body frame</span><div class="opts">${words(FRAMES, 'frame')}</div></div>
             <div class="fld"><span>Hair</span><div class="opts">${words(HAIR_STYLES, 'hair')}</div><div class="swatches">${sw(HAIR_COLORS, 'hairColor', 'Hair color')}</div></div>
@@ -87,6 +98,8 @@ export default class Creator extends Phaser.Scene {
           </div>
         </div>
       </div>`;
+    this.dom.querySelector('#hname').value = h.name;
+    for(const b of this.dom.querySelectorAll('[data-k="cls"]'))b.prepend(badge(b.dataset.v));
     const face = portrait(h, 80);
     face.style.cssText = 'image-rendering:pixelated;border:2px solid #e6c580';
     this.dom.querySelector('.preview-box').prepend(face);
@@ -96,6 +109,19 @@ export default class Creator extends Phaser.Scene {
 
   wire() {
     const d = this.dom;
+    d.querySelector('[data-skill]').onclick=()=>{
+      const cv=d.querySelector('#preview'),g=cv.getContext('2d'),start=performance.now();
+      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.performing=()=>{
+        const t=(performance.now()-start)/950;
+        if(t>=1){this.performing=null;this.drawPreview();return;}
+        g.clearRect(0,0,96,144);
+        g.drawImage(this.sheet,0,96,32,48,0,32,48,72);
+        g.save();g.translate(-19,20);g.scale(1.25,1.4);
+        paintAction(g,this.h.cls,reduced ? 0.5 : t);
+        g.restore();
+      };
+    };
     d.querySelector('#hname').oninput = (e) => { this.h.name = e.target.value; };
     d.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { this.h[b.dataset.k] = b.dataset.v; sfx('blip'); this.rerender(b); });
     d.querySelector('[data-beard]').onclick = (e) => { this.h.beard = !this.h.beard; this.rerender(e.currentTarget); };
