@@ -4,7 +4,9 @@ Updated December 27, 2026 · [Game repository](https://github.com/robertspeciale
 
 Checked items are implemented in the section named below. Only the **On main** section describes the classroom build. At each release, move shipped work there, link its commit and date, and leave unfinished pieces open. Keep new suggestions under **Backlog** until selected.
 
-## In review · Eldmoor
+## On main
+
+### Eldmoor · December 27, 2026 · [3597c71](https://github.com/robertspeciale-39/cybercrown/commit/3597c71a3425a91fd629715f6e1e4d9b6b5d9c65)
 
 ### 4D · Visiting the villages
 
@@ -22,16 +24,14 @@ Checked items are implemented in the section named below. Only the **On main** s
 - [x] Mark restored sites with a check, open sites with a diamond and sealed sites with a cross and fog. Highlight accessible roads and show progress.
 - [x] Make both labels and landmarks selectable. Show topics on hover and keep Destinations for touch and keyboard users.
 - [x] Preserve the original roads, save location and eight-town Citadel requirement.
-- [ ] Review both phases and approve release to main.
+- [x] Both phases approved for release to main.
 
-### Preview checks
+### Verification
 
 - [x] Compare new, four-town and eight-town maps. Confirm eight, three and zero sealed destinations respectively in the tour presets. Attempt the Citadel at four towns.
 - [x] Visit each village and confirm a single local map and the correct guild contact. Return to the map and check for leftover overlays.
 - [x] Test the Skip button, Escape, natural completion, reduced motion, minimap visibility, volume control and quality selection.
-- [ ] Before release, test a real saved quest across reloads and complete the final encounter in a full build. The tour uses temporary state and excludes the boss fight.
-
-## On main
+- [ ] Test a real saved quest across reloads and complete the final encounter in a full build. The tour uses temporary state and excludes the boss fight.
 
 ### Original classroom game · [8d9d18d](https://github.com/robertspeciale-39/cybercrown/commit/8d9d18df1ce1a287931b3e167a3eafe3a9cbc652)
 
