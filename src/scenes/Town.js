@@ -1,3 +1,4 @@
+import { realmIds, beats } from '../realms.js';
 import { routes, buildVillage } from '../villages.js';
 import Phaser from 'phaser';
 import { groundCanvas, treeCanvas, houseCanvas, guildHallCanvas, landmarkCanvas, blightCrystal, boardCanvas, signCanvas, fenceCanvas, addCharTexture, portrait, canvas, OUT, rng } from '../art.js';
@@ -43,6 +44,8 @@ export default class Town extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, W * T, H * T);
     this.solid = this.physics.add.staticGroup();
     this.route = routes[id];
+    this.realm = realmIds.indexOf(id);
+    this.fraction = this.practiceValue = null;
     this.target = this.near = null;
     if (this.route) this.createVillage();
     else this.createClassic(id, D);
@@ -75,6 +78,10 @@ export default class Town extends Phaser.Scene {
         Object.assign(this.spots[i], { x, y });
       });
       this.spots[7].marker = () => this.st.complete;
+    }
+    if (this.realm >= 0) {
+      this.spots[2].y = [226, 232, 216, 250, 240][this.realm];
+      this.spots[2].r = 36;
     }
     this.spots.forEach((s) => { s.mk = this.add.image(s.x, s.y - 34, 'mark').setDepth(9999).setVisible(false); this.tweens.add({ targets: s.mk, y: s.y - 38, duration: 500, yoyo: true, repeat: -1 }); });
 
@@ -174,9 +181,9 @@ export default class Town extends Phaser.Scene {
     this.villageAssets = [];
   }
 
-  paintVillage() {
+  paintVillage(override) {
     this.releaseVillage();
-    const stage = this.st.complete ? 2 : this.st.r1 ? 1 : 0;
+    const stage = override ?? (this.st.complete ? 2 : this.st.r1 ? 1 : 0);
     const map = this.village = buildVillage(this.id, this.D, stage);
     const draw = (canvas, x, y, z) => {
       const key = 'village-art-' + this.villageAssets.length;
@@ -195,7 +202,10 @@ export default class Town extends Phaser.Scene {
 
   animateVillage(t) {
     const map = this.village;
-    map.effects(map.context, t);
+    map.effects(map.context, t, {
+      fraction: this.fraction, binary: this.practiceValue ?? this.st.binary ?? 65,
+      px: this.player?.x ?? 384, py: this.player?.y ?? 276
+    });
     map.overlay.refresh();
     for (const prop of map.scene) {
       if (prop.boat) prop.image.y = prop.y + Math.round(Math.sin(t * 2 + prop.x) * 2);
@@ -265,6 +275,9 @@ export default class Town extends Phaser.Scene {
   async quiz(title, o, intro, type) {
     const q = drawQuestion(this.D.topic, type) || drawQuestion(null);
     const r = await trial({ title, face: o ? this.face(o) : null, intro, q, damage: 4 });
+    if (this.id === 'lumenspire' && q.type === 'bits' && r.correct) {
+      this.st.binary = q.answer;
+    }
     record(q, r.firstTry);
     if (S.hp <= 0) {
       await say('Guild Healers', null, 'The Blight overwhelms you and the world goes dark... You wake in the Guild Hall, patched up by the healers. They take a few coins for their trouble.');
@@ -288,7 +301,7 @@ export default class Town extends Phaser.Scene {
 
   async elder() {
     const D = this.D, e = D.elder;
-    if (!this.st.guild) { await say(e.name, this.face(e.o), `A Warden? Good. But ${D.guild.name} will want to see you first. The Guild Hall is ${this.id === 'stormwatch' ? 'northwest' : 'just north'} of here.`); return; }
+    if (!this.st.guild) { await say(e.name, this.face(e.o), `A Warden? Good. But ${D.guild.name} will want to see you first. The Guild Hall is ${this.realm >= 0 || this.id === 'stormwatch' ? 'northwest' : 'just north'} of here.`); return; }
     if (this.st.elder) { await say(e.name, this.face(e.o), this.st.complete ? e.done : `Only the ${D.ritual} can break the curse. Stand before ${D.landmarkName} when you are ready.`); return; }
     await say(e.name, this.face(e.o), e.story);
     const ok = await this.quiz('A Plea for Help', e.o, `${e.name} asks:`);
@@ -334,8 +347,119 @@ export default class Town extends Phaser.Scene {
     }
   }
 
+  // Replaying the scene never writes quest flags, inventory or rewards.
+  playRestoration() {
+    const camera = this.cameras.main;
+    const zoom = camera.zoom;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lines = beats[this.realm];
+    const layer = el('div', 'restoration');
+    const caption = el('div', 'restoration-caption');
+    const skip = el('button', 'btn', 'Skip');
+    layer.append(caption, skip);
+    const root = document.getElementById('ui');
+    root.appendChild(layer);
+    root.classList.add('show-restoration');
+    ui.busy++;
+    this.player.setVelocity(0);
+    this.player.setVisible(false);
+    this.spots.forEach(s => s.mk.setVisible(false));
+    camera.stopFollow();
+    const started = this.time.now;
+    return new Promise(resolve => {
+      let timer, last = -1, finished = false;
+      const onExit = () => finish(true);
+      const onKey = e => {
+        if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (!e.repeat) finish(false);
+        }
+      };
+      const finish = aborted => {
+        if (finished) return;
+        finished = true;
+        timer?.remove();
+        this.events.off('shutdown', onExit);
+        document.removeEventListener('keydown', onKey, true);
+        layer.remove();
+        root.classList.remove('show-restoration');
+        this.fraction = null;
+        ui.busy--;
+        if (!aborted) {
+          if (last !== 2) this.paintVillage();
+          else this.animateVillage(this.time.now / 1000);
+          this.player.setVisible(true);
+          camera.setZoom(zoom).centerOn(this.player.x, this.player.y);
+          camera.startFollow(this.player, true, 0.15, 0.15);
+        }
+        resolve(!aborted);
+      };
+      const tick = () => {
+        const t = (this.time.now - started) / 1000;
+        if (t >= 7) return finish(false);
+        this.fraction = Phaser.Math.Clamp((t - 1) / 5, 0, 1);
+        const stage = this.fraction < 0.34 ? 0 : this.fraction < 0.88 ? 1 : 2;
+        if (stage !== last) {
+          last = stage;
+          this.paintVillage(stage);
+          caption.textContent = lines[stage];
+        }
+        const focus = reduced ? 0 : Math.sin(Math.PI * t / 7);
+        camera.setZoom(1.4 + focus * (this.realm === 3 ? 0.04 : 0.18));
+        camera.centerOn(384, this.realm === 2 ? 216 : 176 - 9 * focus);
+        if (reduced) this.animateVillage(0);
+      };
+      this.events.once('shutdown', onExit);
+      document.addEventListener('keydown', onKey, true);
+      skip.onclick = () => finish(false);
+      skip.focus();
+      timer = this.time.addEvent({ delay: 50, loop: true, callback: tick });
+      tick();
+    });
+  }
+
+  practiceBinary() {
+    const m = modal('<h2>Rune Spire</h2><p>Experiment with the eight place values. Practice does not affect your score or saved answer.</p><div class="runes"></div><p aria-live="polite" class="practice-total"></p><button class="btn" data-close>Done</button>');
+    const row = m.box.querySelector('.runes');
+    const total = m.box.querySelector('.practice-total');
+    this.practiceValue = this.st.binary ?? 65;
+    const redraw = () => {
+      const value = this.practiceValue;
+      [...row.children].forEach((key, i) => {
+        const weight = 128 >> i;
+        const on = !!(value & weight);
+        key.classList.toggle('lit', on);
+        key.setAttribute('aria-pressed', String(on));
+        key.innerHTML = '<small>' + weight + '</small>' + Number(on);
+      });
+      total.textContent = value.toString(2).padStart(8, '0') + ' = ' + value +
+        (value >= 32 && value < 127 ? ' · ASCII ' + String.fromCharCode(value) : '');
+      this.animateVillage(this.time.now / 1000);
+    };
+    for (let i = 0; i < 8; i++) {
+      const key = el('button', 'rune');
+      key.onclick = () => { this.practiceValue ^= 128 >> i; redraw(); };
+      row.appendChild(key);
+    }
+    redraw();
+    m.box.querySelector('[data-close]').onclick = () => {
+      this.practiceValue = null;
+      this.animateVillage(this.time.now / 1000);
+      m.close();
+    };
+  }
+
   async ritual() {
     const D = this.D, st = this.st;
+    if (st.complete && this.realm >= 0) {
+      const choices = ['Continue', 'Replay restoration'];
+      if (this.id === 'lumenspire') choices.push('Practice binary');
+      const choice = await say(D.name, null, D.cleanse, choices);
+      if (choice === 1) await this.playRestoration();
+      if (choice === 2) this.practiceBinary();
+      return;
+    }
     if (st.complete) { await say(D.name, null, `${D.landmarkName[0].toUpperCase() + D.landmarkName.slice(1)} stands clean and quiet now.`); return; }
     if (!st.elder) { await say(D.name, null, `Violet runes swirl across ${D.landmarkName}. You should learn more before you touch it. Perhaps someone in town knows what happened.`); return; }
     const left = 2 - (st.r1 ? 1 : 0) - (st.r2 ? 1 : 0);
@@ -361,10 +485,16 @@ export default class Town extends Phaser.Scene {
   async cleanse() {
     const D = this.D;
     sfx('win');
-    this.cameras.main.flash(600, 220, 200, 255);
+    if (this.realm < 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.cameras.main.flash(600, 220, 200, 255);
+    }
     if (!this.route) this.landmark.setTexture(`${this.id}-lm-clean`);
     if (!this.route) this.crystals.forEach((c, i) => this.tweens.add({ targets: c, y: c.y - 30, alpha: 0, angle: 90, duration: 700, delay: i * 80, onComplete: () => c.destroy() }));
-    this.st.complete = true; this.drawRitual(); S.gold += 30; S.elixirs += 1; save(); renderHud(); this.objectives();
+    this.st.complete = true;
+    S.gold += 30; S.elixirs += 1; save(); renderHud(); this.objectives();
+    if (this.realm < 0) this.drawRitual();
+    else if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.paintVillage();
+    else if (!(await this.playRestoration())) return;
     await say(D.name, null, D.cleanse);
     const allDone = TOWN_IDS.every((t) => S.town[t]?.complete);
     const opened = ROADS.filter((rd) => rd.includes(this.id)).map((rd) => rd[0] === this.id ? rd[1] : rd[0])

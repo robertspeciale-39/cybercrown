@@ -1,8 +1,14 @@
+import { buildRealm, realmIds } from './realms.js';
 import { canvas, rng, shade, artist, landmarkCanvas, blightCrystal, boardCanvas, signCanvas, fenceCanvas } from './art.js';
 
 // Guild, elder, shop, two townsfolk, notice board and realm exit.
 // Interaction coordinates and world sprites share these anchors.
 export const routes = {
+  kingsgate: [[263,219],[429,259],[537,221],[300,288],[470,288],[201,252],[63,261]],
+  ironvault: [[271,220],[433,260],[548,237],[224,297],[459,302],[201,252],[63,261]],
+  deepdelve: [[306,225],[427,249],[546,256],[203,308],[474,318],[201,252],[63,261]],
+  lumenspire: [[243,216],[440,280],[551,222],[210,310],[519,305],[201,252],[63,261]],
+  mummers: [[281,223],[434,260],[538,229],[198,277],[471,296],[201,252],[63,261]],
   thornhollow: [[345,195],[424,269],[520,222],[233,231],[132,272],[264,253],[80,257]],
   mirefen: [[345,195],[424,269],[520,222],[233,231],[155,271],[264,257],[80,257]],
   stormwatch: [[241,235],[424,269],[508,260],[382,183],[316,340],[293,253],[80,257]],
@@ -14,7 +20,7 @@ export function buildVillage(id, D, stage) {
  const town=['thornhollow','mirefen','stormwatch'].indexOf(id);
  const [bg,G]=canvas(768,480);
  const solids=[],scene=[],wet=[],fires=[],smokes=[];
- let seed=rng(454+town);
+ let seed=rng(454+(town < 0 ? realmIds.indexOf(id) : town));
  const pick=n=>Math.floor(seed()*n),choose=a=>a[pick(a.length)],ink='#231d32',gold='#f9c75c',ivory='#fff2b4'
 function art(g){return artist(g)}
 function icon(g,n,x,y){tiles[n].forEach((row,j)=>[...row].forEach((k,i)=>{if(k!=='.'){g.fillStyle=legend[k];g.fillRect(x+i,y+j,1,1)}}))}
@@ -117,6 +123,11 @@ function boat(x,y,big){
  let [im,ct]=canvas(big?90:54,big?94:57);ct.drawImage(cv,0,0,im.width,im.height)
  scene.push({im,x:x-im.width/2,y:y-im.height,z:y,boat:true})
 }
+
+ const realm = realmIds.indexOf(id);
+ if (realm >= 0) return buildRealm(realm, stage, {
+   resetTrees: () => { seed = rng(721 + realm); }, bg, G, scene, solids, fires, pick, choose, block, place, lamp, house, tree4
+ });
 
  function drawMap(){
  const [r,p,e]=art(G);

@@ -218,3 +218,9 @@ input.err { border-color: var(--red) !important; animation: shake .3s; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* The cutscene leaves the Phaser canvas visible and blocks gameplay input. */
+#ui.show-restoration > :not(.restoration) { display: none !important; }
+.restoration { position: fixed; inset: 0; display: grid; align-items: end; justify-items: center; padding-bottom: 7vh; }
+.restoration-caption { color: #ffe5a8; background: #10121eee; border-block: 1px solid #c39655; padding: .45em 1em; max-width: 88vw; text-align: center; font: clamp(18px, 3vw, 34px) Georgia, serif; }
+.restoration button { position: absolute; top: 12px; right: 12px; }
