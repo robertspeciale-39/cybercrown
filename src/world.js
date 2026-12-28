@@ -1,3 +1,4 @@
+import {bonuses,bag} from './gear.js';
 import { ambienceBus, ambientVolume, muted } from './audio.js';
 import { S } from './state.js';
 import { el, soundContext, ui } from './ui.js';
@@ -109,6 +110,13 @@ export function equipTown(scene) {
     for (const item of scene.village.scene) ctx.drawImage(item.im, item.x / 4, item.y / 4, item.im.width / 4, item.im.height / 4);
     ctx.fillStyle = '#13182966'; ctx.fillRect(0, 0, 192, 120);
     const active = scene.spots.indexOf(scene.goal());
+    const gear=bag(S.hero),sense=bonuses(S.hero).hint;
+    scene.spots.slice(8).forEach(({x,y},t)=>{
+      if(t<4&&gear.chests[scene.id+t])return;
+      ctx.fillStyle=t===4?'#ff8855':t===5?'#64ffca':'#ffda69';
+      const w=t>=4?5:sense?4+sense:2;
+      ctx.fillRect(Math.round(x/4)-2,Math.round(y/4)-2,w,w);
+    });
     const spots = [[7,'⇦'],[3,'+'],[6,'?'],[active,'!']];
     for (const [i,symbol] of spots) {
       const spot = scene.spots[i], x = Math.round(spot.x / 4), y = Math.round(spot.y / 4);

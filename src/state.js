@@ -1,3 +1,4 @@
+import {bonuses} from './gear.js';
 import { QUESTIONS } from './questions.js';
 
 const KEY = 'cybercrown_save_v2'; // v2: full 8-town game (v1 saves from the preview are not loaded)
@@ -58,13 +59,13 @@ export function finalStats(hero) {
 }
 
 export function derived(hero) {
-  const st = finalStats(hero);
+  const st = finalStats(hero),gear=bonuses(hero);
   return {
     maxHp: Math.max(14, 20 + 3 * mod(st.CON) + (hero.cls === 'shieldwarden' ? 6 : 0)),
     insight: Math.max(0, mod(st.INT)) + 1,
     second: Math.max(1, mod(st.WIS)),
-    discount: Math.max(0, mod(st.CHA)) * 10,
-    damage: 10 + 2 * Math.max(0, mod(st.STR)),
+    discount: Math.min(30,Math.max(0, mod(st.CHA))*10+gear.discount),
+    damage: Math.round((10+2*Math.max(0,mod(st.STR)))*(1+gear.power/100)),
     armor: Math.max(0, mod(st.DEX)),
   };
 }

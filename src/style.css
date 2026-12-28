@@ -339,3 +339,28 @@ input.err { border-color: var(--red) !important; animation: shake .3s; }
 @media(prefers-reduced-motion:reduce){.jukebox.performing .now-playing:after,.jukebox.performing .now-playing:before{animation:none}}
 .title-menu{top:50%}
 @media(max-height:570px){.title-menu .menu-btns{padding:9px}.title-menu .btn{padding:.23em}.title-menu .tagline{margin:.2em 0 .6em}}
+
+.panel.armory{--metal:#edc680;max-width:1000px;color:#ede7d6;background:radial-gradient(ellipse at top left,#30304b,#141726 65%);border:3px solid #b98c54;outline:1px solid #716148;padding:24px;font:15px/1.4 system-ui;box-shadow:0 14px 70px #080812}
+.armory :is(h2,h3,strong){color:var(--metal);margin:5px 0;font-family:Georgia,serif}
+.armory h3{font-size:21px}.armory p{color:#dbd7ce;margin:10px 0;font-size:15px}
+.armory small{color:#e3c894;display:block;letter-spacing:.04em}
+.armory header,.armory .tabs,.armory .tools{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.armory button,.armory select{font:inherit;background:#24283d;border:1px solid #5c5762;color:#f7e9d3;border-radius:4px;cursor:pointer;padding:7px 10px;width:auto;margin:2px;line-height:1.25}
+.armory button:disabled{opacity:.48;cursor:default}
+.armory button:hover:not(:disabled),.armory button.lit{border-color:#e9bc70;background:#483546}
+.armory .tabs{margin:12px 0;border-block:1px solid #756044;padding:8px 0}
+.armory .tabs button{flex:auto}
+.armory .columns{display:grid;grid-template-columns:1fr 1.65fr 1.22fr;gap:14px}
+.armory :is(aside,article,.packlist){min-width:0;background:#0f1221a8;padding:12px;text-align:center;border:1px solid #4c4650;border-radius:6px}
+.armory aside button{width:100%;font-size:13px}
+.armory canvas{image-rendering:pixelated;width:48px;display:block;margin:0 auto}
+.armory aside canvas{height:100px;width:auto;filter:drop-shadow(0 4px 9px #757fbc66)}
+.armory article canvas,.reward canvas{width:88px;filter:drop-shadow(0 0 12px var(--metal))}
+.armory .tiles,.armory .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));max-height:375px;overflow:auto;gap:3px;margin-top:10px}
+.armory .tiles button{font-size:12px;padding:6px 2px;overflow-wrap:anywhere}
+.armory .gallery{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));background:#111423}
+.armory .honors{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px;font-size:13px}
+.panel.reward{text-align:center;max-width:490px;border-color:var(--metal)}
+@media(prefers-reduced-motion:no-preference){.reward:not(.still) canvas{animation:lootRise .44s ease-out}}
+@keyframes lootRise{from{transform:translateY(24px) scale(.4);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:740px){.armory .columns{grid-template-columns:1fr 1fr}.armory aside{grid-column:1/-1}.armory aside button{width:auto}.armory aside canvas{float:left}.panel.armory{padding:14px;font-size:13px}.armory .tiles{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}.armory .tools select{max-width:100%}}

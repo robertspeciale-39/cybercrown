@@ -1,3 +1,5 @@
+import {armory} from './armory.js';
+import {available,spend,bonuses,mitigate} from './gear.js';
 import { mixer, muted, toggleMute, sfx } from './audio.js';
 export { sfx, soundContext } from './audio.js';
 import { badge } from './actions.js';
@@ -80,7 +82,7 @@ export function renderHud() {
       <div>
         <div class="hud-name">${esc(S.hero.name)}</div>
         <div class="hpbar" role="img" aria-label="Health ${S.hp} of ${S.maxHp}"><div style="width:${pct}%"></div><span>${S.hp} / ${S.maxHp} HP</span></div>
-        <div class="hud-stats"><span title="Gold">🪙 ${S.gold}</span><span title="Insight (INT): remove a wrong answer">👁 ${S.insight}</span><span title="Second Chance (WIS): retry a missed question">↺ ${S.second}</span></div>
+        <div class="hud-stats"><span title="Gold">🪙 ${S.gold}</span><span title="Insight (INT): remove a wrong answer">👁 ${available(S,'insight')}</span><span title="Second Chance (WIS): retry a missed question">↺ ${available(S,'second')}</span></div>
       </div>
     </div>
     <div class="hud-right">
@@ -97,31 +99,10 @@ export function renderHud() {
 }
 export function drinkElixir() {
   if (!S.elixirs || S.hp >= S.maxHp) return;
-  const amt = Math.min(S.maxHp-S.hp,S.hero.cls === 'mender' ? 16 : 8);
+  const amt = Math.min(S.maxHp-S.hp,(S.hero.cls === 'mender' ? 16 : 8)+bonuses(S.hero).heal);
   S.elixirs--; S.hp = Math.min(S.maxHp, S.hp + amt); save(); sfx('potion');sfx('heal'); window.dispatchEvent(new Event('warden-heal')); toast(`You drink an elixir. +${amt} HP`); renderHud();
 }
-function satchel() {
-  sfx('pack');
-  const amount=S.hero.cls==='mender'?16:8;
-  const items=[
-    ['elixir','Healing elixirs',S.elixirs,'Restore up to '+amount+' HP each.'],
-    ['gold','Gold',S.gold,'Buy elixirs or scrolls in village shops.'],
-    ['insight','Insight',S.insight,'Remove a wrong choice when offered.'],
-    ['second','Second Chances',S.second,'Retry a missed question when offered.'],
-    ['tome','Cursed Tome',S.tome.length,'Missed trials can return in the Citadel.']
-  ];
-  const m=modal(`<header class="pack-head"><div><small>WARDEN’S SATCHEL</small><h2>${esc(S.hero.name)}</h2><strong>${S.hp} / ${S.maxHp} HP</strong></div></header>
-    <div class="inventory">${items.map(([id,title,count,desc])=>`<div data-item="${id}"><div><b>${title}</b><small>${desc}</small></div><strong>${count}</strong></div>`).join('')}</div>
-    <div class="row"><button class="btn" data-use ${S.hp>=S.maxHp||!S.elixirs?'disabled':''}>${!S.elixirs?'No elixirs':S.hp>=S.maxHp?'Full health':'Drink elixir (+'+Math.min(S.maxHp-S.hp,amount)+' HP)'}</button><button class="btn ghost" data-close>Close</button></div>`,'pack');
-  m.box.querySelector('header').prepend(portrait(S.hero,72));
-  m.box.querySelectorAll('[data-item]').forEach(row=>row.prepend(badge(row.dataset.item)));
-  m.box.querySelector('[data-use]').onclick=()=>{m.close();drinkElixir();};
-  const close=m.box.querySelector('[data-close]');
-  close.onclick=()=>{m.close();hudEl.querySelector('[data-a=pack]')?.focus();};
-  m.box.onkeydown=e=>{if(e.key==='Escape')close.click();};
-  close.focus();
-}
-
+function satchel(){armory()}
 function hudAction(a) {
   if (a === 'pack') satchel();
   if (a === 'elixir') drinkElixir();
@@ -216,7 +197,7 @@ export function trial(opts) {
       let body = head();
       if (q.type === 'mc') {
         body += `<div class="choices">${mcOrder.map((ci, n) => `<button class="choice" data-i="${ci}" ${removed.includes(ci) ? 'disabled' : ''}><b>${n + 1}</b> ${esc(q.choices[ci])}</button>`).join('')}</div>`;
-        if (S.insight > 0 && !opts.noInsight) body += `<button class="btn ghost" data-insight>👁 Use Insight (${S.insight}) to remove a wrong answer</button>`;
+        if (available(S,'insight') > 0 && !opts.noInsight) body += `<button class="btn ghost" data-insight>👁 Use Insight (${available(S,'insight')}) to remove a wrong answer</button>`;
       } else if (q.type === 'multi') {
         body += `<p class="hint">Select ALL that apply, then seal your answer.</p><div class="choices">${mcOrder.map((ci) => `<button class="choice check ${picked.has(ci) ? 'on' : ''}" data-i="${ci}" aria-pressed="${picked.has(ci)}"><b>${picked.has(ci) ? '☑' : '☐'}</b> ${esc(q.choices[ci])}</button>`).join('')}</div><button class="btn" data-seal>Seal Answer</button>`;
       } else if (q.type === 'order') {
@@ -257,7 +238,7 @@ export function trial(opts) {
       const ins = b.querySelector('[data-insight]');
       if (ins) ins.onclick = () => {
         const wrong = q.choices.map((_, i) => i).filter((i) => i !== q.answer && !removed.includes(i));
-        if (wrong.length > 1) { removed.push(wrong[Math.floor(Math.random() * wrong.length)]); S.insight--; save(); renderHud(); sfx('rune'); render(); }
+        if (wrong.length > 1) { removed.push(wrong[Math.floor(Math.random() * wrong.length)]); spend(S,'insight'); save(); renderHud(); sfx('rune'); render(); }
       };
       b.onkeydown = (e) => {
         if (q.type === 'mc' && /^[1-9]$/.test(e.key)) { const btn = b.querySelectorAll('.choice')[+e.key - 1]; if (btn && !btn.disabled) btn.click(); }
@@ -288,12 +269,12 @@ export function trial(opts) {
       if (q.type === 'typed' && !m.box.querySelector('input').value.trim()) return;
       if (q.type === 'match' && matchSel.some((v) => !v)) { toast('Choose a match for every item first.'); return; }
       const ok = isRight(pick);
-      if (!ok && firstTry && S.second > 0) {
+      if (!ok && firstTry && !opts.practice && available(S,'second') > 0) {
         sfx('bad'); firstTry = false;
         if (q.type === 'mc') removed.push(pick);
-        const box = el('div', 'second', `<p>✖ Not quite. Use a <b>Second Chance</b> (WIS)? You have ${S.second}.</p>`);
+        const box = el('div', 'second', `<p>✖ Not quite. Use a <b>Second Chance</b> (WIS)? You have ${available(S,'second')}.</p>`);
         const yes = el('button', 'btn', '↺ Try again'), no = el('button', 'btn ghost', 'Accept the result');
-        yes.onclick = () => { S.second--; save(); renderHud(); picked = new Set(); render(); };
+        yes.onclick = () => { spend(S,'second'); save(); renderHud(); picked = new Set(); render(); };
         no.onclick = () => outcome(false);
         box.append(yes, no); m.box.innerHTML = ''; m.box.appendChild(box); yes.focus();
         return;
@@ -311,21 +292,24 @@ export function trial(opts) {
       res.setAttribute('aria-live','polite');
       m.box.appendChild(res);
       let crit = false, gold = 0, dmg = 0;
-      if (ok) {
+      if(opts.practice){
+        sfx(ok?'good':'bad');
+        res.innerHTML=ok?'<h3>Correct!</h3>':'<p>Correct answer · '+esc(rightText())+'</p>';
+      }else if (ok) {
         sfx('good');
         res.innerHTML = `<div class="verdict">✔ Correct!</div><div class="rollrow"><span>Fate's roll:</span></div>`;
         const r = await rollD20(res.querySelector('.rollrow'));
-        crit = r === 20;
+        crit = r >= 20-bonuses(S.hero).crit/5;
         if(crit)sfx('critical');
         if (!opts.bossMode) {
           gold = 8 + Math.ceil(r / 2); if (crit) gold *= 2;
           if (S.hero.cls === 'shadowblade') gold = Math.round(gold * 1.5);
-          S.gold += gold; sfx('coin');
+          gold=Math.round(gold*(1+bonuses(S.hero).gold/100)); S.gold += gold; sfx('coin');
         }
         res.insertAdjacentHTML('beforeend', `<p class="rolltext">${crit ? '⭐ CRITICAL! ' : ''}${opts.bossMode ? (crit ? 'Your strike lands with double force!' : 'Your strike lands true!') : `You earn ${gold} gold.`}</p>`);
       } else {
         sfx('bad');
-        dmg = opts.damage ?? 4;
+        dmg = opts.bossMode?opts.damage:mitigate(S.hero,opts.damage??4);
         if (!opts.bossMode) { S.hp = Math.max(0, S.hp - dmg); }
         res.innerHTML = `<div class="verdict">✖ The Blight strikes!</div>
           <p>The correct answer: <b>${esc(rightText())}</b></p>

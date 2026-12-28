@@ -1,3 +1,4 @@
+import {watchGear} from '../gearArt.js';
 import { score, sfx } from '../audio.js';
 import Phaser from 'phaser';
 import { atlas, miniature } from '../atlas.js';
@@ -70,7 +71,7 @@ export default class Overworld extends Phaser.Scene {
       }
     });
     const at = TOWNS[S.mapAt || 'thornhollow'];
-    this.hero = this.add.sprite(at.x - 24, at.y - 4, 'hero', 0).setScale(0.75);
+    this.hero = this.add.sprite(at.x - 24, at.y - 4, 'hero', 0).setScale(0.75); watchGear(this,this.hero);
     this.list();
     this.events.once('shutdown', () => this.dom?.remove());
     if (!S.introSeen) this.time.delayedCall(300, () => this.intro());

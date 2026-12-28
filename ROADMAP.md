@@ -101,9 +101,16 @@ Classroom-device checks waived December 27, 2026 by instructor decision.
 - [x] Lumenspire binary practice stones and the festival at Mummer's Crossing.
 - [x] Skippable, replayable restoration sequences for these five villages.
 
-## Backlog · Suggestions awaiting selection
+## Phase 8 · The Warden’s Armory · In review
 
-- [ ] Phase 8 · Equipment, loot, chests, blacksmiths and rarity tiers.
+- [x] Six equipment slots, five class weapon lines, five sets, rarity tiers and visible gear.
+- [x] 32 one-time chests. Legendary chances are 0.25% wooden, 0.5% reinforced, 1% arcane and 3% royal.
+- [x] Eight smiths, buying, selling, salvaging duplicates and upgrades through +5.
+- [x] Eight mastery shrines. Restore each village and answer at least four of five questions correctly on the first attempt for its guaranteed artifact.
+- [x] Character-bound inventory, favorites, collection codex and seven equipment honors.
+- [ ] Approve preview and release to main.
+
+## Backlog · Suggestions awaiting selection
 - [ ] Phase 9 · Cybersecurity-themed village guardians and mini-bosses.
 - [ ] Phase 10 · Teacher dashboard, student progress, recovery, assignments and CSV reports.
 - [ ] Phase 11 · Custom question banks and difficulty settings.

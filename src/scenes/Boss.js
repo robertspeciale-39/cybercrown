@@ -1,3 +1,5 @@
+import {watchGear} from '../gearArt.js';
+import {mitigate} from '../gear.js';
 import { score, unlock } from '../audio.js';
 import { burst } from '../actions.js';
 import Phaser from 'phaser';
@@ -46,7 +48,7 @@ export default class Boss extends Phaser.Scene {
     const heal=()=>{if(!quiet())burst(this,this.hero,'heal');};
     window.addEventListener('warden-heal',heal);
     this.events.once('shutdown',()=>window.removeEventListener('warden-heal',heal));
-    showHud();
+    showHud(); watchGear(this,this.hero);
     ui.objectives = [{ text: 'Defeat the Hollow King and reclaim the Cyber Crown', done: false }];
     this.bar = el('div', 'bossbar');
     document.getElementById('ui').appendChild(this.bar);
@@ -169,7 +171,7 @@ export default class Boss extends Phaser.Scene {
       if (!tome) record(q, r.firstTry);
       else if (r.correct) S.tome = S.tome.filter((t) => t !== q.id); // redeemed!
       if (r.correct) await this.heroHit(d.damage * (r.crit ? 2 : 1) + roll(4));
-      else await this.bossHit(dmgTaken);
+      else await this.bossHit(mitigate(S.hero,dmgTaken));
       save();
       if (S.hp <= 0) {
         await say('Guild Healers', null, 'You fall... but a Guild sigil flares on your armor and pulls you back to the citadel gate, healed. The Hollow King is still wounded. Charge back in!');

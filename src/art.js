@@ -1,3 +1,22 @@
+import {items,worn,colors} from './gear.js';
+function regalia(o,r,portrait=false){
+ for(let j=0;j<6;j++){
+  const u=worn(o,j);if(!u)continue;
+  const it=items[u.id],metal=colors[it.tier],cloth=['#386195','#8f58c9','#763952','#287665','#d1ad66'][it.set]||'#b17825',shine=u.plus===5?'#ffdf69':metal;
+  if(j===2&&!o.gear.hide){
+   const x=portrait?10:8,y=portrait?6:4,w=portrait?28:16;
+   r(x+3,y-2,w-6,4,cloth);r(x,y,w,4,cloth);r(x,y+3,w,2,metal);
+   r(x+w/2-2,y+1,4,5,shine);r(x+w/2-1,y+1,2,2,'#fff');
+   for(const a of [x,x+w-2])r(a,y+2,2,7,metal);
+  }
+  if(portrait){if(j===3)for(const a of [3,33]){r(a,39,12,9,cloth);r(a,39,12,2,metal)}continue}
+  if(j===3){for(const a of [6,20]){r(a,22,6,6,cloth);r(a,22,6,2,metal)}r(10,33,12,2,metal)}
+  if(j===5){r(14,26,4,4,shine);r(15,26,2,2,'#fff')}
+  if(j===4)for(const a of [10,18])r(a,38,4,2,metal);
+  if(j===0){r(25,24,2,9,metal);r(24,23,4,3,shine)}
+  if(j===1){r(5,28,5,7,cloth);r(5,28,5,2,metal);r(7,31,2,2,shine)}
+ }
+}
 // Procedural pixel art: every sprite in the game is drawn here in code.
 export const OUT = '#1b1420';
 
@@ -262,6 +281,7 @@ function spriteFrame(o,dir,frame){
    for(let j=0;j<11;j++){let x=25+Math.round(4*Math.sin(j*Math.PI/10));r(x,20+2*j,2,3,'#c67a36');r(25,20+2*j,1,2,y)}
  }
  if(i===6){r(13,22,6,6,g);r(14,23,4,4,'#138464');r(15,23,1,1,'#fff');r(22,30,3,3,g);e(23,35,3,3,'#138464');r(22,34,2,1,y)}
+ regalia(o,r)
  return sheet
 }
 // Preserve the original three frame indices per direction and feet anchor.
@@ -282,6 +302,7 @@ export function portrait(o,size=96) {
  const [src,pen]=canvas(48,48),[out,ctx]=canvas(size,size)
  out.setExpression=(expression=0)=>{
    drawPortrait(pen,o,expression || ({cheerful:1,stern:2})[o.mood] || 0)
+   regalia(o,artist(pen)[0],true)
    const trim=({sun:'#ffd37a',jade:'#75bc9d',violet:'#d5a8ff'})[o.trim]
    if(trim){
      const [r]=artist(pen)

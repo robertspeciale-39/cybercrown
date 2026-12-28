@@ -1,3 +1,5 @@
+import {watchGear} from '../gearArt.js';
+import {extraSpots} from '../armory.js';
 import { score } from '../audio.js';
 import { burst } from '../actions.js';
 import { landscape, still, stroll } from '../landscape.js';
@@ -87,6 +89,7 @@ export default class Town extends Phaser.Scene {
       this.spots[2].y = [226, 232, 216, 250, 240][this.realm];
       this.spots[2].r = 36;
     }
+    extraSpots(this);
     this.spots.forEach((s) => { s.mk = this.add.image(s.x, s.y - 34, 'mark').setDepth(9999).setVisible(false); s.bob = this.tweens.add({ targets: s.mk, y: s.y - 38, duration: 500, yoyo: true, repeat: -1 }); });
 
     // input
@@ -109,7 +112,7 @@ export default class Town extends Phaser.Scene {
     this.objectives();
     score(this.id+(this.st.complete?'-free':''));
     this.lastStep=null;
-    equipTown(this);
+    equipTown(this); watchGear(this,this.player);
     const heal=()=>{if(!still())burst(this,this.player,'heal');};
     window.addEventListener('warden-heal',heal);
     this.events.once('shutdown',()=>window.removeEventListener('warden-heal',heal));
@@ -562,7 +565,7 @@ export default class Town extends Phaser.Scene {
     ];
     await say(D.shop.name, this.face(D.shop.o), 'Welcome, welcome! Mind the bubbling jars. What can I brew for you today?');
     const draw = () => {
-      const m = modal(`<h2>${D.shop.name}</h2><p class="sub">Your gold: 🪙 ${S.gold}${d.discount ? ` · CHA discount ${d.discount}%` : ''}</p>
+      const m = modal(`<h2>${D.shop.name}</h2><p class="sub">Your gold: 🪙 ${S.gold}${d.discount ? ` · Merchant discount ${d.discount}%` : ''}</p>
         <div class="shop">${items.map((it, i) => `<div class="shopitem"><div><b>${it.name}</b><p>${it.desc}</p></div><button class="btn" data-i="${i}" ${S.gold < it.cost ? 'disabled' : ''}>🪙 ${it.cost}</button></div>`).join('')}</div>
         <button class="btn ghost" data-x>Leave the shop</button>`);
       m.box.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => { const it = items[+b.dataset.i]; S.gold -= it.cost; it.buy(); save(); renderHud(); sfx('coin'); m.close(); draw(); });
