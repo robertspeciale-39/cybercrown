@@ -1,3 +1,4 @@
+import {challenge,markGuardian,nameOf} from '../guardians.js';
 import {watchGear} from '../gearArt.js';
 import {extraSpots} from '../armory.js';
 import { score } from '../audio.js';
@@ -90,6 +91,7 @@ export default class Town extends Phaser.Scene {
       this.spots[2].r = 36;
     }
     extraSpots(this);
+    this.syncGuardian=markGuardian(this);
     this.spots.forEach((s) => { s.mk = this.add.image(s.x, s.y - 34, 'mark').setDepth(9999).setVisible(false); s.bob = this.tweens.add({ targets: s.mk, y: s.y - 38, duration: 500, yoyo: true, repeat: -1 }); });
 
     // input
@@ -309,6 +311,7 @@ export default class Town extends Phaser.Scene {
       { text: `Report to ${D.guild.name} at the Guild Hall`, done: !!st.guild },
       { text: `Speak with ${D.elder.name} by ${D.landmarkName}`, done: !!st.elder },
       { text: `Perform the ${D.ritual} at ${D.landmarkName} (${(st.r1 ? 1 : 0) + (st.r2 ? 1 : 0)}/2 runes)`, done: !!st.complete },
+      { text: '(Optional) Defeat '+nameOf(this)+' at the restored landmark', done: !!st.guardian },
       { text: '(Optional) Answer the notice board riddle', done: !!st.board },
       { text: `(Anytime) Buy elixirs from ${D.shop.name}`, done: false },
     ];
@@ -502,6 +505,11 @@ export default class Town extends Phaser.Scene {
 
   async ritual() {
     const D = this.D, st = this.st;
+    if(st.complete){
+      const pick=await say(D.name,null,'The guardian of '+D.landmarkName+' awaits. A duel uses resolve and leaves your HP intact.',[st.guardian?'Practice against '+nameOf(this):'Face '+nameOf(this),'Inspect landmark','Leave']);
+      if(pick===0)return challenge(this);
+      if(pick!==1)return;
+    }
     if (st.complete && this.route) {
       const choices = ['Continue', 'Replay restoration'];
       if (this.id === 'lumenspire') choices.push('Practice binary');
@@ -540,7 +548,7 @@ export default class Town extends Phaser.Scene {
     }
     if (!this.route) this.landmark.setTexture(`${this.id}-lm-clean`);
     if (!this.route) this.crystals.forEach((c, i) => this.tweens.add({ targets: c, y: c.y - 30, alpha: 0, angle: 90, duration: 700, delay: i * 80, onComplete: () => c.destroy() }));
-    this.st.complete = true;
+    this.st.complete = true; this.syncGuardian();
     S.gold += 30; S.elixirs += 1; save(); renderHud(); this.objectives();
     if (!this.route) this.drawRitual();
     else if (still()) this.paintVillage();
@@ -552,7 +560,7 @@ export default class Town extends Phaser.Scene {
       .filter((t) => t !== 'citadel' && !S.town[t]?.complete).map((t) => TOWN_DATA[t].name);
     const next = allDone ? 'All eight towns are free! The fog around the Hollow Citadel has lifted. It is time to face the Hollow King.'
       : opened.length ? `The roads to ${opened.join(' and ')} are open now.` : 'Return to the map. Other towns still need you.';
-    await say(D.elder.name, this.face(D.elder.o), `You did it! Take this: 30 gold and an elixir. ${next}`);
+    await say(D.elder.name, this.face(D.elder.o), `You did it! Take this: 30 gold and an elixir. ${next} Return to the landmark for an optional guardian duel.`);
     toast(allDone ? '🏆 All towns cleansed! The Hollow Citadel is open.' : `🏆 ${D.name} cleansed!`);
   }
 

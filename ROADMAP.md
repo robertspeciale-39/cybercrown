@@ -1,6 +1,6 @@
 # CyberCrown • Living roadmap
 
-Updated December 27, 2026 · [Game repository](https://github.com/robertspeciale-39/cybercrown)
+Updated December 28, 2026 · [Game repository](https://github.com/robertspeciale-39/cybercrown)
 
 Checked items are implemented in the section named below. Only the **On main** section describes the classroom build. At each release, move shipped work there, link its commit and date, and leave unfinished pieces open. Keep new suggestions under **Backlog** until selected.
 
@@ -110,8 +110,16 @@ Classroom-device checks waived December 27, 2026 by instructor decision.
 - [x] Lumenspire binary practice stones and the festival at Mummer's Crossing.
 - [x] Skippable, replayable restoration sequences for these five villages.
 
+## Phase 9 · Village guardians · In review
+
+- [x] Eight original pixel guardians at restored landmarks. Existing completed villages qualify immediately.
+- [x] Topic-specific opening trials, rotating attacks, equipment bonuses and separate resolve for duels.
+- [x] Award one guardian seal, 25 gold and one rare ore per first victory. Practice rematches leave student records and rewards untouched.
+- [x] Preserve village restoration replays, Lumenspire practice and the Hollow Citadel requirements.
+- [ ] Approve the playable preview and release to main.
+
 ## Backlog · Suggestions awaiting selection
-- [ ] Phase 9 · Cybersecurity-themed village guardians and mini-bosses.
+
 - [ ] Phase 10 · Teacher dashboard, student progress, recovery, assignments and CSV reports.
 - [ ] Phase 11 · Custom question banks and difficulty settings.
 - [ ] Phase 12 · Hidden passages, discovery sounds and additional side quests.
