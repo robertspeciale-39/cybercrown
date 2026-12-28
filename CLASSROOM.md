@@ -1,16 +1,16 @@
 # The Royal Command Center
 
-Phase 10 review build • December 28, 2026
+Phase 10 production • December 28, 2026
 
 The regular game still works without cloud credentials. The connected classroom uses one teacher account. The standalone demonstration has fictional data and no connection to your project.
 
-## Set up a test classroom in your browser
+## Production classroom
 
-1. **Already completed.** CyberCrown Test in The 0x-Feed! is provisioned in US West. Both classroom tables passed a rollback test. Do not rerun [school.sql](supabase/school.sql) on this project. Use that migration only on a fresh database.
-2. Open [Authentication → Users](https://supabase.com/dashboard/project/benaumglfephltuwbtkq/auth/users) and create one confirmed email and password user for yourself. Copy that user's UUID. Disable public signups for this dedicated project. Students do not need Supabase accounts.
-3. In [API Keys](https://supabase.com/dashboard/project/benaumglfephltuwbtkq/settings/api-keys), create a backend secret key beginning with sb_secret_. Keep the key in the provider dashboards. Never put it in chat, the repository, the HTML preview or a VITE_ variable.
-4. Open the CyberCrown project on [Vercel](https://vercel.com/west-cta/cybercrown/settings/environment-variables). Under Settings, Environment Variables, add the three entries below to Preview scoped to the trusted review/phase-10-command branch. Only grant secret access to trusted builds. Use a separate project and values for Production after approval.
-5. In Deployments, redeploy the review branch after adding the variables. Open its deployment URL and append **/?teacher**. Log in with the teacher email and password. If sign-in expires, sign in again.
+Use **/?teacher** on the production game for the Royal Command Center. Students select **Join Class** on the title screen.
+
+The original CyberCrown Test project now serves production. The existing teacher and Period 1 class were retained. Do not rerun the SQL migration, use this database for preview builds or put secrets in the repository. Configure a separate database for future preview tests.
+
+The following variables belong only in the [Vercel production environment](https://vercel.com/west-cta/cybercrown/settings/environment-variables). Keep secret values out of chat and browser code.
 
 | Variable | Value |
 |---|---|

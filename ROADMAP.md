@@ -6,6 +6,18 @@ Checked items are implemented in the section named below. Only the **On main** s
 
 ## On main
 
+### Phase 10 · Royal Command Center · December 28, 2026 · [03b74fe](https://github.com/robertspeciale-39/cybercrown/commit/03b74fe29ea2bf7282899dd836c1ea7a6d560971)
+
+- [x] 10A–B · Teacher sign-in, period rosters, student profiles, topic heatmap and missed prompts.
+- [x] 10C · Classroom API, SQL schema, alias-based recovery, browser drafts and version checks.
+- [x] 10D–E · Royal Decrees, student journal, class, student and topic CSV exports and print reports.
+- [x] 10F · Teacher controls, checkpoint recovery, practice, archive and override history.
+- [x] 10G · Local browser and simulated database checks with synthetic records.
+- [x] Provision CyberCrown Test, verify table permissions and roll back a fictional classroom save.
+- [x] Verified preview teacher login, fictional enrollment, cloud save and resume, decree delivery, roster activity, stale-write protection and override history. Test records removed.
+- [ ] Complete remaining [classroom checks](CLASSROOM.md) and verify production configuration before using student data.
+- [x] Approved and released to main with dedicated production settings.
+
 ### Phase 9 · Village guardians · December 28, 2026 · [d7099c1](https://github.com/robertspeciale-39/cybercrown/commit/d7099c1283c1d8a47355b7d61a7c8c6c21e1c6ec)
 
 - [x] Eight original pixel guardians at restored landmarks. Existing completed villages qualify immediately.
@@ -117,18 +129,6 @@ Classroom-device checks waived December 27, 2026 by instructor decision.
 - [x] Kingsgate locks, Ironvault gears and Deepdelve's Linux directory signs.
 - [x] Lumenspire binary practice stones and the festival at Mummer's Crossing.
 - [x] Skippable, replayable restoration sequences for these five villages.
-
-## Phase 10 · Royal Command Center · In review
-
-- [x] 10A–B · Teacher sign-in, period rosters, student profiles, topic heatmap and missed prompts.
-- [x] 10C · Classroom API, SQL schema, alias-based recovery, browser drafts and version checks.
-- [x] 10D–E · Royal Decrees, student journal, class, student and topic CSV exports and print reports.
-- [x] 10F · Teacher controls, checkpoint recovery, practice, archive and override history.
-- [x] 10G · Local browser and simulated database checks with synthetic records.
-- [x] Provision CyberCrown Test, verify table permissions and roll back a fictional classroom save.
-- [x] Verified preview teacher login, fictional enrollment, cloud save and resume, decree delivery, roster activity, stale-write protection and override history. Test records removed.
-- [ ] Complete remaining [classroom checks](CLASSROOM.md) and verify production configuration before using student data.
-- [ ] Approve review and deploy to main with production settings.
 
 ## Backlog · Suggestions awaiting selection
 
