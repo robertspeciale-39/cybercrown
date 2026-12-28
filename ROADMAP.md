@@ -126,7 +126,8 @@ Classroom-device checks waived December 27, 2026 by instructor decision.
 - [x] 10F · Teacher controls, checkpoint recovery, practice, archive and override history.
 - [x] 10G · Local browser and simulated database checks with synthetic records.
 - [x] Provision CyberCrown Test, verify table permissions and roll back a fictional classroom save.
-- [ ] Configure the teacher user and Vercel Preview credentials, then complete [hosted verification](CLASSROOM.md).
+- [x] Verified preview teacher login, fictional enrollment, cloud save and resume, decree delivery, roster activity, stale-write protection and override history. Test records removed.
+- [ ] Complete remaining [classroom checks](CLASSROOM.md) and verify production configuration before using student data.
 - [ ] Approve review and deploy to main with production settings.
 
 ## Backlog · Suggestions awaiting selection
