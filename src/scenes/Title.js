@@ -1,3 +1,5 @@
+import {join} from '../cloud.js';
+import * as gameState from '../state.js';
 import { score, mixer, jukebox } from '../audio.js';
 import Phaser from 'phaser';
 import { canvas, rng, OUT } from '../art.js';
@@ -39,7 +41,7 @@ export default class Title extends Phaser.Scene {
       <p class="tagline">Eight towns. One stolen crown.</p>
       <div class="menu-btns"><small>◆ &nbsp; CYBER 1 MIDTERM QUEST &nbsp; ◆</small>
         ${hasSave() ? '<button class="btn big" data-a="continue">Continue Quest</button>' : ''}
-        <button class="btn big" data-a="new">New Quest</button>
+        <div class="sound-row"><button class="btn" data-a="new">New Quest</button><button class="btn" data-a="class">Join Class</button></div>
         <button class="btn" data-a="how">How to Play</button>
         <button class="btn" data-a="songs">♫ The Bard’s Jukebox</button>
         <div class="sound-row"><button class="btn" data-a="mix">Audio</button><button class="btn" data-a="credits">Credits</button></div>
@@ -51,6 +53,7 @@ export default class Title extends Phaser.Scene {
   }
 
   action(a) {
+    if(a==='class')return join(modal,this,gameState);
     if(a==='mix')return mixer(modal);
     if(a==='songs')return jukebox(modal);
     if (a === 'continue') {

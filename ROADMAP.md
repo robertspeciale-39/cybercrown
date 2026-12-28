@@ -118,9 +118,18 @@ Classroom-device checks waived December 27, 2026 by instructor decision.
 - [x] Lumenspire binary practice stones and the festival at Mummer's Crossing.
 - [x] Skippable, replayable restoration sequences for these five villages.
 
+## Phase 10 · Royal Command Center · In review
+
+- [x] 10A–B · Teacher sign-in, period rosters, student profiles, topic heatmap and missed prompts.
+- [x] 10C · Classroom API, SQL schema, alias-based recovery, browser drafts and version checks.
+- [x] 10D–E · Royal Decrees, student journal, class, student and topic CSV exports and print reports.
+- [x] 10F · Teacher controls, checkpoint recovery, practice, archive and override history.
+- [x] 10G · Local browser and simulated database checks with synthetic records.
+- [ ] Connect a test Supabase project, configure Vercel Preview and complete [hosted verification](CLASSROOM.md).
+- [ ] Approve review and deploy to main with production settings.
+
 ## Backlog · Suggestions awaiting selection
 
-- [ ] Phase 10 · Teacher dashboard, student progress, recovery, assignments and CSV reports.
 - [ ] Phase 11 · Custom question banks and difficulty settings.
 - [ ] Phase 12 · Hidden passages, discovery sounds and additional side quests.
 - [ ] Phase 13 · Achievements and collectibles.

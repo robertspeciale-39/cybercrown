@@ -1,3 +1,4 @@
+import {classroom} from '../cloud.js';
 import {watchGear} from '../gearArt.js';
 import { score, sfx } from '../audio.js';
 import Phaser from 'phaser';
@@ -23,6 +24,8 @@ const done = (id) => !!S.town[id]?.complete;
 // Thornhollow is always open. Other towns open when a neighboring town on the road is cleansed.
 // The Citadel opens only when ALL eight towns are cleansed.
 export const isOpen = (id) => {
+  if(classroom()?.practice&&id!=="citadel")return true;
+  if(S.town && id!=='citadel' && S.unlocked?.[id])return true;
   if (id === 'thornhollow') return true;
   if (id === 'citadel') return TOWN_IDS.every(done);
   return ROADS.some(([a, b]) => (a === id && done(b)) || (b === id && done(a)));

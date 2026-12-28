@@ -1,7 +1,8 @@
+import {storage,slot,queueSave} from './cloud.js';
 import {bonuses} from './gear.js';
 import { QUESTIONS } from './questions.js';
 
-const KEY = 'cybercrown_save_v2'; // v2: full 8-town game (v1 saves from the preview are not loaded)
+
 
 export const ANCESTRIES = {
   human: { name: 'Human', bonus: { CHA: 1, CON: 1 }, blurb: 'Adaptable and steady. +1 CHA, +1 CON' },
@@ -79,13 +80,13 @@ export function startHero(hero) {
 
 export const pr = () => PRONOUNS[S.hero.gender];
 
-export function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage may be blocked */ } }
+export function save() { queueSave(S);try { storage().setItem(slot(), JSON.stringify(S)); } catch (e) { /* storage may be blocked */ } }
 export function load() {
-  try { const raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); return S; } } catch (e) { /* ignore */ }
+  try { const raw = storage().getItem(slot()); if (raw) { S = JSON.parse(raw); return S; } } catch (e) { /* ignore */ }
   return null;
 }
-export function hasSave() { try { const s = JSON.parse(localStorage.getItem(KEY)); return !!(s && s.hero); } catch (e) { return false; } }
-export function clearSave() { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }
+export function hasSave() { try { const s = JSON.parse(storage().getItem(slot())); return !!(s && s.hero); } catch (e) { return false; } }
+export function clearSave() { try { storage().removeItem(slot()); } catch (e) { /* ignore */ } }
 
 // Pick an unasked question for a topic. Original quiz questions come first.
 // When a town's pool runs out, its questions come back (missed ones first), never the one just asked.
@@ -105,11 +106,13 @@ export function drawQuestion(topic, type) {
 }
 
 export function record(q, firstTry) {
+  const a=(S.attempts??={})[q.id]??={count:0,passes:0};
+  a.count++;if(firstTry)a.passes++;
   if (!(q.id in S.results)) S.results[q.id] = { first: firstTry, topic: q.topic };
   if (!firstTry && !S.tome.includes(q.id)) S.tome.push(q.id);
   save();
 }
 
 export function savedQuest(){
-  try {return JSON.parse(localStorage.getItem(KEY));}catch{return null;}
+  try {return JSON.parse(storage().getItem(slot()));}catch{return null;}
 }

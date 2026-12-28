@@ -1,0 +1,45 @@
+html:has(body.council){overflow:auto;height:auto}
+body.council{display:block;overflow:auto;height:auto;min-height:100vh;margin:0;color:#eee8d7;background:radial-gradient(ellipse at 15% 0,#1d304a,transparent 52%),#0b1322;font:15px/1.55 'Segoe UI',system-ui,sans-serif}
+.council *{box-sizing:border-box}
+#council{max-width:1400px;margin:auto;padding:30px clamp(14px,4vw, 60px)}
+#council{padding-inline:4vw}
+.council :is(header,.line,form,nav){display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.council header{padding-bottom:22px;gap:18px}
+.council :is(h1,h2,h3){font:normal 26px/1.2 Georgia,serif;color:#ffe2a4;text-align:left;margin:6px 0;text-shadow:none}
+.council h1{font-size:clamp(25px,4vw,40px)}
+.council small,.council footer,.council em{letter-spacing:.14em;color:#d8b674;font:600 12px/1.5 system-ui;text-transform:uppercase}
+.council em{margin-left:auto;padding:6px 12px;border:1px solid #856435;border-radius:4px}
+.council nav{border-bottom:1px solid #3a495d;margin:18px 0 22px}
+.council :is(button,select,input){appearance:auto;display:inline-block;font:600 14px system-ui;min-height:38px;color:#efeadf;background:#1b2b40;padding:8px 13px;border:1px solid #48566b;border-radius:5px;cursor:pointer;width:auto;max-width:100%;margin:0;box-shadow:none}
+.council :is(input,select){color-scheme:dark;background:#0d1929}
+.council :is(button:hover,button:focus-visible){border-color:#f5ca7d;color:#ffdc90}
+.council nav button{background:none;border:0;border-radius:0;padding:12px 14px;color:#aab9ce}
+.council nav button[aria-pressed=true]{border-bottom:3px solid #dca95b;color:#ffdc90}
+.council .bar span,.council .line h2{margin-right:auto}
+.council .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.council :is(article,section,dialog){border:1px solid #344359;border-radius:9px;background:#121e30;padding:20px;margin-bottom:18px;color:#e2e9f3}
+.council article{padding:16px;background:linear-gradient(155deg,#1d2e44,#131e2f);border-top:2px solid #bc9256}
+.council article strong{display:block;font:34px Georgia;color:#f7edd8;margin:7px 0}
+.council article small{letter-spacing:.05em}
+.council :is(p,footer,article,.bar span){color:#afbed0;font-size:14px}
+.council .scroll{overflow:auto;margin:16px 0}
+.council table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:left}
+.council :is(th,td){padding:11px 12px;border-bottom:1px solid #29384d;text-align:left}
+.council th{font:600 12px system-ui;color:#c6d4e6;background:#0c1625;white-space:nowrap}
+.council tr:hover{background:#1a293d}
+.council td button{background:none;border:0;padding:2px;color:#ffd790;min-height:auto}
+.council .grade{display:inline-block;padding:3px 7px;border-radius:4px;min-width:54px;text-align:center;font-weight:600}
+.council .green,.council .live{color:#8de3c2}.council .green{background:#163c39}.council .red{background:#492736;color:#ffac9a}.council .amber{background:#413523;color:#ffd88f}
+.council form{align-items:end;margin-block:14px}
+.council form button{background:#e9bc73;color:#1e1922;border-color:#ffe0a4}
+.council form button:hover{color:#151217;background:#ffda8b}
+.council label{display:grid;gap:6px;font-size:13px;color:#bacee4;margin:0}
+.council .login{max-width:430px;margin:10vh auto}
+.council .login :is(label,input,button){width:100%}
+.council a{color:#ffd58e}.council summary{cursor:pointer}
+.council dialog{position:fixed;inset:0;margin:auto;max-width:min(90vw,460px);overflow-wrap:anywhere}
+.council dialog::backdrop{background:#060918bc}
+@media(max-width:1100px){.council .stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){.council .stats{grid-template-columns:repeat(2,1fr)}.council section{padding:10px}.council nav{gap:1px}.council nav button{padding:8px}}
+@media print{body.council,.council *{background:white!important;color:black!important;overflow:visible!important;height:auto}.council :is(nav,button,.bar,.manage,footer){display:none!important}.council section{border:0}.council th,.council td{font-size:11px;white-space:normal}}
+@media print{html:has(body.council){overflow:visible}#cc-cloud{display:none}}

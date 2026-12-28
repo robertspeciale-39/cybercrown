@@ -1,3 +1,4 @@
+import {decrees} from './cloud.js';
 import {armory} from './armory.js';
 import {available,spend,bonuses,mitigate} from './gear.js';
 import { mixer, muted, toggleMute, sfx } from './audio.js';
@@ -117,6 +118,7 @@ function journal() {
   const objs = ui.objectives.map((o) => `<li class="${o.done ? 'done' : ''}">${o.done ? '✔' : '◆'} ${esc(o.text)}</li>`).join('') || '<li>Travel the realm and lift the Blight.</li>';
   const tome = S.tome.length ? `<p>${S.tome.length} trial(s) are bound in your Cursed Tome. They will return in the final battle, so review them!</p>` : '<p>Your Cursed Tome is empty. Well done.</p>';
   const m = modal(`<h2>Warden's Journal</h2><h3>Quests</h3><ul class="objectives">${objs}</ul><h3>Cursed Tome</h3>${tome}<button class="btn" data-x>Close</button>`);
+  decrees(m.box,S);
   m.box.querySelector('[data-x]').onclick = m.close;
 }
 function sheet() {

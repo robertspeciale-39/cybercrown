@@ -9,7 +9,9 @@ import Overworld from './scenes/Overworld.js';
 import Town from './scenes/Town.js';
 import Boss from './scenes/Boss.js';
 
-Promise.all([
+if(new URLSearchParams(location.search).has('teacher')){
+ import('./teacher.js').then(({teacher})=>teacher());
+}else Promise.all([
   document.fonts.load('16px "Jacquard 12"'),
   document.fonts.load('16px "Pixelify Sans"'),
 ]).catch(() => {}).finally(() => {
