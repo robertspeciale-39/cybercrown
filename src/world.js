@@ -90,6 +90,7 @@ export function equipTown(scene) {
   const ctx = map.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   const legend = el('div', 'map-key');
+  legend.setAttribute('aria-live','polite');
   const toggle = el('button', 'map-toggle', '−');
   toggle.setAttribute('aria-label', 'Collapse or expand map');
   box.append(el('strong', '', scene.D.name), toggle, map, legend);
@@ -99,13 +100,14 @@ export function equipTown(scene) {
     toggle.setAttribute('aria-expanded', String(!closed));
   };
   document.getElementById('ui').appendChild(box);
+  let previous;
   function draw() {
     box.hidden = S.settings.map === false || ui.busy > 0;
     if (box.hidden || box.classList.contains('collapsed')) return;
     ctx.drawImage(scene.village.bg, 0, 0, 192, 120);
     for (const item of scene.village.scene) ctx.drawImage(item.im, item.x / 4, item.y / 4, item.im.width / 4, item.im.height / 4);
     ctx.fillStyle = '#13182966'; ctx.fillRect(0, 0, 192, 120);
-    const active = !scene.st.guild ? 0 : !scene.st.elder ? 1 : !scene.st.complete ? 2 : 7;
+    const active = scene.spots.indexOf(scene.goal());
     const spots = [[7,'⇦'],[3,'+'],[6,'?'],[active,'!']];
     for (const [i,symbol] of spots) {
       const spot = scene.spots[i], x = Math.round(spot.x / 4), y = Math.round(spot.y / 4);
@@ -116,7 +118,16 @@ export function equipTown(scene) {
     ctx.fillStyle = '#0c1630'; ctx.fillRect(x-4,y-4,9,9);
     ctx.fillStyle = '#58fff0'; ctx.fillRect(x-2,y-2,5,5);
     const marker = scene.spots[active];
-    const label = '!  ' + marker.label;
+    const dx = marker.x-scene.player.x, dy = marker.y-scene.player.y;
+    const arrow = Math.hypot(dx,dy)<(marker.r||26) ? 'E' :
+      ['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(Math.atan2(dy,dx)*4/Math.PI)+8)%8];
+    const label = arrow + '  ' + marker.label;
+    const step = active + ':' + !!scene.st.r1;
+    if (previous && previous !== step) {
+      legend.style.color = '#78ffe1';
+      scene.time.delayedCall(3500,()=>{legend.style.color='';});
+    }
+    previous = step;
     if (legend.textContent !== label) legend.textContent = label;
   }
   draw();

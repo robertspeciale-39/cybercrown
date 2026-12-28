@@ -29,6 +29,12 @@ function worldSettings() {
       <option value="standard">Standard</option>
       <option value="enhanced">Enhanced · smoother effects</option>
     </select></label>
+    <label>Lighting<select name="sky">
+      <option value="day">Day</option><option value="night">Night</option>
+      <option value="cycle">Day and night · 3 minutes</option>
+    </select></label>
+    <p><label><input type="checkbox" name="weather"> Local weather and particles</label></p>
+    <p><label><input type="checkbox" name="still"> Reduce village motion</label></p>
     <p><label><input type="checkbox" name="map"> Show town minimap</label></p>
     <p><label><input type="checkbox" name="intro"> Show first-visit introductions</label></p>
     <label>Ambient volume <output></output><input type="range" name="ambient" min="0" max="100" step="5"></label>
@@ -39,8 +45,11 @@ function worldSettings() {
   const quality = m.box.querySelector('select');
   quality.value = settings.quality ?? 'standard';
   quality.onchange = () => { settings.quality = quality.value; changed(); };
+  const sky = m.box.querySelector('[name=sky]');
+  sky.value = settings.sky ?? 'day';
+  sky.onchange = () => { settings.sky = sky.value; changed(); };
   for (const input of m.box.querySelectorAll('[type=checkbox]')) {
-    input.checked = settings[input.name] !== false;
+    input.checked = input.name === 'still' ? !!settings.still : settings[input.name] !== false;
     input.onchange = () => { settings[input.name] = input.checked; changed(); };
   }
   const vol = m.box.querySelector('[type=range]');
@@ -64,6 +73,7 @@ export function sfx(kind) {
     const notes = {
       blip: [[660, 0.04]], coin: [[988, 0.06], [1319, 0.1]], good: [[523, 0.08], [659, 0.08], [784, 0.14]],
       bad: [[220, 0.12], [165, 0.2]], dice: [[400, 0.02], [520, 0.02], [460, 0.02], [600, 0.02]], hit: [[180, 0.06], [90, 0.1]],
+      fanfare: [[392,.11],[523,.11],[659,.13],[784,.22],[659,.11],[1047,.44]],
       win: [[523, 0.1], [659, 0.1], [784, 0.1], [1047, 0.3]], heal: [[440, 0.08], [554, 0.08], [880, 0.12]],
     }[kind] || [[440, 0.05]];
     let t = actx.currentTime;

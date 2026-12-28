@@ -4,6 +4,16 @@ Updated December 27, 2026 · [Game repository](https://github.com/robertspeciale
 
 Checked items are implemented in the section named below. Only the **On main** section describes the classroom build. At each release, move shipped work there, link its commit and date, and leave unfinished pieces open. Keep new suggestions under **Backlog** until selected.
 
+## In review · Phase 4 village finishing work
+
+- [x] Add replayable restorations for Thornhollow, Mirefen and Stormwatch plus a victory fanfare on first completion.
+- [x] Add day, night and a three-minute cycle. Offer weather and reduced village motion controls.
+- [x] Give two bystanders in each village short walks with proximity stops. Keep all quest contacts stationary.
+- [x] Animate the Kingsgate drawbridge, Deepdelve lifts and Lumenspire cascades and hovering platforms as scenery. Existing traversal stays unchanged.
+- [x] Label the exit, enlarge the main quest marker, point toward the next objective on the minimap and announce quest transitions.
+- [x] Verify in Chromium that cleansing and replay combined grant 30 gold and one elixir per village, including all three new sequences.
+- [ ] Review visuals and approve release. Check walking routes on a classroom device.
+
 ## On main
 
 ### Eldmoor · December 27, 2026 · [3597c71](https://github.com/robertspeciale-39/cybercrown/commit/3597c71a3425a91fd629715f6e1e4d9b6b5d9c65)
@@ -63,11 +73,6 @@ Checked items are implemented in the section named below. Only the **On main** s
 
 ## Backlog · Suggestions awaiting selection
 
-- [ ] Extend restoration replay to Thornhollow, Mirefen and Stormwatch. Consider a short victory fanfare.
-- [ ] Add weather and day/night variations with a low-motion option.
-- [ ] Give villagers short walking routes and preserve easy access to quest contacts.
-- [ ] Explore a drawbridge, mine elevators, waterfalls and floating platforms.
-- [ ] Improve direction signs, quest markers and notifications after an objective changes.
 - [ ] Animate class-specific actions such as a shield pulse, spellcasting, attacks, damage, healing and victory.
 - [ ] Expand class icons, hairstyles, armor colors, portrait frames and expressions.
 - [ ] Review inventory and quiz layouts for small displays and long answers.

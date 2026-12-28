@@ -1,3 +1,4 @@
+import { landscape, still, stroll } from '../landscape.js';
 import { equipTown, introduce } from '../world.js';
 import { realmIds, beats } from '../realms.js';
 import { routes, buildVillage } from '../villages.js';
@@ -84,7 +85,7 @@ export default class Town extends Phaser.Scene {
       this.spots[2].y = [226, 232, 216, 250, 240][this.realm];
       this.spots[2].r = 36;
     }
-    this.spots.forEach((s) => { s.mk = this.add.image(s.x, s.y - 34, 'mark').setDepth(9999).setVisible(false); this.tweens.add({ targets: s.mk, y: s.y - 38, duration: 500, yoyo: true, repeat: -1 }); });
+    this.spots.forEach((s) => { s.mk = this.add.image(s.x, s.y - 34, 'mark').setDepth(9999).setVisible(false); s.bob = this.tweens.add({ targets: s.mk, y: s.y - 38, duration: 500, yoyo: true, repeat: -1 }); });
 
     // input
     this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE,ENTER');
@@ -105,12 +106,18 @@ export default class Town extends Phaser.Scene {
     showHud();
     this.objectives();
     equipTown(this);
+    const exit = this.spots[7];
+    this.add.text(exit.x,exit.y-50,'← Map',{
+      fontFamily:'Arial',fontSize:'9px',fontStyle:'bold',color:'#ffe9ae',
+      backgroundColor:'#302233',padding:{x:3,y:1}
+    }).setOrigin(.5,1).setDepth(950);
+    this.lastGoal = this.goal();
     if (!this.st.entered) {
       this.st.entered = true;
       if (S.hero.cls === 'ciphermage') { S.insight++; renderHud(); }
       save();
       const greet = () => say(D.name, null, D.intro);
-      if (S.settings.intro === false || matchMedia('(prefers-reduced-motion: reduce)').matches) greet();
+      if (S.settings.intro === false || still()) greet();
       else introduce(this).then(active => { if (active) greet(); });
     }
   }
@@ -136,7 +143,7 @@ export default class Town extends Phaser.Scene {
     this.terrainStage = -1;
     this.ritualTick = 0;
     this.drawRitual();
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!still()) {
       this.time.addEvent({ delay: 110, loop: true, callback: () => {
         this.ritualTick++;
         this.drawRitual();
@@ -168,16 +175,20 @@ export default class Town extends Phaser.Scene {
     }
     const people = [this.D.guild, this.D.elder, this.D.shop, ...this.D.amb];
     people.forEach((person, i) => this.npc(['guild','elder','shop','amb0','amb1'][i], person.o, ...this.route[i]));
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    {
       let last = -Infinity;
       this.time.addEvent({ delay: 50, loop: true, callback: () => {
+        if (still()) return;
         const interval = { low: 300, enhanced: 50 }[S.settings.quality] ?? 100;
         if (this.time.now - last < interval - 4) return;
         last = this.time.now;
         this.animateVillage(last / 1000);
       } });
     }
+    const refresh = () => this.animateVillage(this.time.now/1000);
+    window.addEventListener('crown-settings',refresh);
     this.events.once('shutdown', () => {
+      window.removeEventListener('crown-settings',refresh);
       this.releaseVillage();
       this.village = null;
     });
@@ -211,11 +222,13 @@ export default class Town extends Phaser.Scene {
   }
 
   animateVillage(t) {
+    if (still()) t = 0;
     const map = this.village;
     map.effects(map.context, t, {
       fraction: this.fraction, binary: this.practiceValue ?? this.st.binary ?? 65,
       px: this.player?.x ?? 384, py: this.player?.y ?? 276
     });
+    landscape(this,t);
     map.overlay.refresh();
     for (const prop of map.scene) {
       if (prop.boat) prop.image.y = prop.y + Math.round(Math.sin(t * 2 + prop.x) * 2);
@@ -254,21 +267,31 @@ export default class Town extends Phaser.Scene {
   npc(role, o, x, y) {
     const key = `npc-${this.id}-${role}`;
     addCharTexture(this, key, o);
+    const zone = this.add.zone(x,y-3,10,6);
+    this.solid.add(zone);
     const actor = this.add.sprite(x, y, key, 0).setScale(0.5).setOrigin(0.5, 1).setDepth(y);
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (this.route && role.startsWith('amb')) {
+      stroll(this,actor,zone,role==='amb0'?4:5);
+    } else if (!still()) {
       let tick = Math.floor(x / 8);
       this.time.addEvent({ delay: 140, loop: true, callback: () => {
+        if (still()) return actor.setFrame(0);
         tick++;
         actor.setFrame(tick % 31 === 0 ? 13 : tick % 16 < 8 ? 0 : 12);
       } });
     }
-    this.solid.add(this.add.zone(x, y - 3, 10, 6));
+
   }
 
   face(o) { return portrait(o, 96); }
 
   // Fill in {name} and pronoun tokens
   fmt(t) { const p = pr(); return t.replace(/\{name\}/g, S.hero.name).replace(/\{sub\}/g, p.sub).replace(/\{obj\}/g, p.obj).replace(/\{pos\}/g, p.pos); }
+
+  goal() {
+    const s = this.st;
+    return this.spots[s.complete ? 7 : !s.guild ? 0 : !s.elder ? 1 : 2];
+  }
 
   objectives() {
     const D = this.D, st = this.st;
@@ -361,8 +384,12 @@ export default class Town extends Phaser.Scene {
   playRestoration() {
     const camera = this.cameras.main;
     const zoom = camera.zoom;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const lines = beats[this.realm];
+    const reduced = still();
+    const lines = beats[this.realm] ?? {
+      thornhollow: ['The poisoned well','Clean water rises','Thornhollow blooms again'],
+      mirefen: ['The sunken shrine','Fireflies pierce the mist','The marsh awakens'],
+      stormwatch: ['The darkened beacon','Rekindle the lantern','A safe passage home']
+    }[this.id];
     const layer = el('div', 'restoration');
     const caption = el('div', 'restoration-caption');
     const skip = el('button', 'btn', 'Skip');
@@ -462,7 +489,7 @@ export default class Town extends Phaser.Scene {
 
   async ritual() {
     const D = this.D, st = this.st;
-    if (st.complete && this.realm >= 0) {
+    if (st.complete && this.route) {
       const choices = ['Continue', 'Replay restoration'];
       if (this.id === 'lumenspire') choices.push('Practice binary');
       const choice = await say(D.name, null, D.cleanse, choices);
@@ -494,16 +521,16 @@ export default class Town extends Phaser.Scene {
 
   async cleanse() {
     const D = this.D;
-    sfx('win');
-    if (this.realm < 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    sfx('fanfare');
+    if (!this.route && !still()) {
       this.cameras.main.flash(600, 220, 200, 255);
     }
     if (!this.route) this.landmark.setTexture(`${this.id}-lm-clean`);
     if (!this.route) this.crystals.forEach((c, i) => this.tweens.add({ targets: c, y: c.y - 30, alpha: 0, angle: 90, duration: 700, delay: i * 80, onComplete: () => c.destroy() }));
     this.st.complete = true;
     S.gold += 30; S.elixirs += 1; save(); renderHud(); this.objectives();
-    if (this.realm < 0) this.drawRitual();
-    else if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.paintVillage();
+    if (!this.route) this.drawRitual();
+    else if (still()) this.paintVillage();
     else if (!(await this.playRestoration())) return;
     await say(D.name, null, D.cleanse);
     const allDone = TOWN_IDS.every((t) => S.town[t]?.complete);
@@ -558,6 +585,11 @@ export default class Town extends Phaser.Scene {
   update() {
     const p = this.player, k = this.keys;
     if (ui.busy) { p.setVelocity(0); p.anims.stop(); this.target = null; this.prompt.style.display = 'none'; return; }
+    const goal = this.goal();
+    if (this.lastGoal !== goal) {
+      toast('Next  ·  ' + goal.label);
+      this.lastGoal = goal;
+    }
     let vx = (k.LEFT.isDown || k.A.isDown ? -1 : 0) + (k.RIGHT.isDown || k.D.isDown ? 1 : 0);
     let vy = (k.UP.isDown || k.W.isDown ? -1 : 0) + (k.DOWN.isDown || k.S.isDown ? 1 : 0);
     if (vx || vy) this.target = null;
@@ -585,8 +617,11 @@ export default class Town extends Phaser.Scene {
       }
     }
 
+    const freeze = still();
     let best = null, bd = 1e9;
     this.spots.forEach((s) => {
+      if (s.bob) s.bob.timeScale = freeze ? 0 : 1;
+      s.mk.setScale(s === goal ? 1.2 : 1);
       s.mk.setVisible(!!(s.marker && s.marker()));
       const d = Phaser.Math.Distance.Between(p.x, p.y, s.x, s.y);
       if (d < (s.r || 26) && d < bd) { best = s; bd = d; }
